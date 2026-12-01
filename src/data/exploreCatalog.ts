@@ -1,12 +1,16 @@
 import type { ExploreConcept } from '../types/explore';
 
+function escapeXml(text: string): string {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
 export function getFallbackMedia(
   title: string,
   variant: 'before' | 'after',
 ): string {
   const label = variant === 'before' ? 'Before' : 'Demo preview';
   const color = variant === 'before' ? '#D9D4C8' : '#B87957';
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><rect width="800" height="500" fill="${color}"/><text x="50%" y="46%" dominant-baseline="middle" text-anchor="middle" font-size="28" fill="#191B1A">${label}</text><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-size="20" fill="#191B1A">${title}</text></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><rect width="800" height="500" fill="${color}"/><text x="50%" y="46%" dominant-baseline="middle" text-anchor="middle" font-size="28" fill="#191B1A">${label}</text><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-size="20" fill="#191B1A">${escapeXml(title)}</text></svg>`;
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 }
 
