@@ -24,6 +24,22 @@ import {
   type RoomTypeFilter,
 } from '../types/explore';
 
+// A concept image that swaps to a generated placeholder if the file cannot load.
+function ConceptImage({ src, alt, fallback }: { src: string; alt: string; fallback: string }) {
+  return (
+    <Box
+      component="img"
+      src={src}
+      alt={alt}
+      onError={(e) => {
+        // Guard: if the fallback itself failed, stop instead of looping forever.
+        if (e.currentTarget.src !== fallback) e.currentTarget.src = fallback;
+      }}
+      sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+    />
+  );
+}
+
 export function ExploreScreen() {
   const dispatch = useAppDispatch();
   const [room, setRoom] = useState<RoomTypeFilter>('All Rooms');
@@ -67,11 +83,25 @@ export function ExploreScreen() {
           </Stack>
 
           <BeforeAfterSlider
-            title={activeFeatured.title}
-            beforeSrc={activeFeatured.beforeImage}
-            afterSrc={activeFeatured.afterImage}
-            beforeAlt={activeFeatured.beforeAlt}
-            afterAlt={activeFeatured.afterAlt}
+            label={`Compare before and after for ${activeFeatured.title}`}
+            beforeLabel="Before"
+            afterLabel="After · Demo preview"
+            before={
+              <ConceptImage
+                key={activeFeatured.beforeImage}
+                src={activeFeatured.beforeImage}
+                alt={activeFeatured.beforeAlt}
+                fallback={getFallbackMedia(activeFeatured.title, 'before')}
+              />
+            }
+            after={
+              <ConceptImage
+                key={activeFeatured.afterImage}
+                src={activeFeatured.afterImage}
+                alt={activeFeatured.afterAlt}
+                fallback={getFallbackMedia(activeFeatured.title, 'after')}
+              />
+            }
           />
           <Typography variant="body2" sx={{ mt: 2 }}>
             {activeFeatured.summary}
