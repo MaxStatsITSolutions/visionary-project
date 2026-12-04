@@ -12,7 +12,7 @@ same PR that changes it.
 
 | ID | Title | Owner | Pri | Status | Depends on | PR |
 |---|---|---|---|---|---|---|
-| S-00 | Persistent context and team reorganization | D1 | P0 | REVIEW | — | this branch |
+| S-00 | Persistent context and team reorganization | D1 | P0 | REVIEW | — | #15 |
 | S-01 | Record mentor decisions (Redux use, icons, fonts, images, hosting) | D1 + D2 | P1 | TODO | — | — |
 | S-02 | Branch protection and merge strategy on `main` | Admin | P0 | TODO | — | — |
 | S-03 | Shared style and room code contract | D1 + D2 | P1 | TODO | — | — |
@@ -56,7 +56,7 @@ Changing any of these needs agreement from the other developer **before** the PR
 ## Shared
 
 ### S-00 · Persistent context and team reorganization
-Owner D1 · P0 · REVIEW · PR: draft from `claude/vigilant-goodall-xhnypt`
+Owner D1 · P0 · REVIEW · PR #15 (draft)
 - [ ] `PROJECT_STATE.md`, `TASKS.md`, `DECISIONS.md`, both handoffs exist and match `main`.
 - [ ] `CLAUDE.md`, `TEAM_WORKFLOW.md`, `README.md`, PR template updated; spec unchanged.
 - [ ] No product code, `package.json`, migration or settings change. Lint and build pass.
