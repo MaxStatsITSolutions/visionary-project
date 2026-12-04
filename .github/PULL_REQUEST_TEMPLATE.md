@@ -1,6 +1,6 @@
 ## What and why
 
-<!-- One or two sentences. Link the issue if there is one: Closes #… -->
+<!-- One or two sentences. Task ID from docs/TASKS.md (e.g. I-01). Link the issue if there is one: Closes #… -->
 
 ## How to test
 
@@ -15,3 +15,6 @@
 - [ ] New environment variables are documented in `.env.example`
 - [ ] No secrets, personal photos or passwords in the repo
 - [ ] Docs updated if behaviour changed
+- [ ] Shared contracts (App, navigation, auth, styles, project types, schema, shared UI) agreed with the other developer
+- [ ] `docs/TASKS.md` status updated; `PROJECT_STATE.md` / `DECISIONS.md` if facts or decisions changed
+- [ ] Handoff "Latest" section updated (`docs/handoffs/`)
