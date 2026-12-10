@@ -322,4 +322,9 @@ demonstrations and are never presented as a transformation of the user's photo.
 | `bde440c` | Theme alerts in the drawing-set style | D-05 |
 | `a728700` | Keyboard focus ring on MUI buttons | D-06 |
 | `f3cb0c5` | 3D exploded room model | D-08 |
-| later | Documentation, local policy tests | D-10, D-11, S-00 |
+| `8513643` | Local PostgreSQL rehearsal of the policies and migration 003 | I-02 (rehearsal only), I-03 |
+| `2103d2d` | Supabase setup: migration 003, redirect URLs, extended two-account check | I-01, I-03, I-07 |
+| `966482a` | State, tasks, decisions, workflow, handoffs, `CLAUDE.md` | S-00 |
+| `eb9ef13` | This report, design system, README | D-10, D-11 |
+
+A last docs commit fills in this table; PR #16 lists every commit.
