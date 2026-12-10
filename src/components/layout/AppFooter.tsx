@@ -6,11 +6,13 @@ import { SectionLabel } from '../common/SectionLabel';
 import { Section } from './Section';
 import { useInView } from '../../hooks/useInView';
 import { gridSx } from './grid';
+import { useAppSelector } from '../../store/hooks';
 
 const LINKS: { screen: NavigableScreen; label: string }[] = [
   { screen: 'explore', label: 'Explore' },
   { screen: 'how-it-works', label: 'How it works' },
   { screen: 'studio', label: 'Studio' },
+  { screen: 'projects', label: 'My projects' },
   { screen: 'privacy', label: 'Privacy' },
 ];
 
@@ -37,6 +39,8 @@ function WordmarkLetters() {
 }
 
 export function AppFooter({ onNavigate }: { onNavigate: Navigate }) {
+  const signedIn = useAppSelector((state) => state.auth.status === 'signedIn');
+  const links = [...LINKS, signedIn ? { screen: 'profile' as const, label: 'Account' } : { screen: 'auth' as const, label: 'Sign in' }];
   return (
     <Section
       component="footer"
@@ -88,7 +92,7 @@ export function AppFooter({ onNavigate }: { onNavigate: Navigate }) {
         }}
       >
         <Box component="ul" sx={{ display: 'flex', flexWrap: 'wrap', gap: { xs: 1, md: 4 }, listStyle: 'none', m: 0, p: 0 }}>
-          {LINKS.map((l) => (
+          {links.map((l) => (
             <li key={l.screen}>
               <ButtonBase
                 onClick={() => onNavigate(l.screen)}

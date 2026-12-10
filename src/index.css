@@ -219,3 +219,14 @@ html.vz-reduced .vz-reveal {
   transform: none;
   opacity: 1;
 }
+
+/* ---- Sheet header: dimension rules draw out from the sheet number ---- */
+.vz-rule-in {
+  transform-origin: center;
+  animation: vz-rule-in 1.2s var(--ease) 300ms both;
+}
+@keyframes vz-rule-in {
+  from {
+    transform: scaleX(0);
+  }
+}
