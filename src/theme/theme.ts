@@ -62,6 +62,13 @@ export const theme = createTheme({
     },
     MuiButtonBase: {
       defaultProps: { disableRipple: true },
+      styleOverrides: {
+        // ButtonBase resets `outline: 0` and its styles load after index.css, which hid the
+        // global :focus-visible ring on every MUI button. Restore it here (§15).
+        root: {
+          '&.Mui-focusVisible, &:focus-visible': { outline: `2px solid ${colors.copper}`, outlineOffset: 3 },
+        },
+      },
     },
     MuiButton: {
       defaultProps: { disableElevation: true },
