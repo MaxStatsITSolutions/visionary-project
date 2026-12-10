@@ -13,8 +13,8 @@ const plate = (z: number, w = 220, d = 160) => poly([iso(-w / 2, -d / 2, z), iso
 
 /**
  * Static exploded axonometric of the sample room: four layers stacked with
- * gaps, drawn in SVG. It is the fallback when WebGL is unavailable or motion
- * is reduced, and what shows while the 3D model loads.
+ * gaps, drawn in SVG. It shows while the 3D model loads, when WebGL is
+ * unavailable or fails, and by default when motion is reduced.
  */
 export function ExplodedDrawing({ style, visible }: { style: StyleCode; visible: Record<LayerId, boolean> }) {
   const { ref, inView } = useInView<SVGSVGElement>({ threshold: 0.3 });
