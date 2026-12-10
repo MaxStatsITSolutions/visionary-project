@@ -39,6 +39,8 @@ migrations — see [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md).
 | | |
 |---|---|
 | Final delivery (status, tests, deployment, demo script) | [`docs/FINAL_DELIVERY.md`](docs/FINAL_DELIVERY.md) |
+| Presentation checklist and connecting the dev Supabase project | [`docs/PRESENTATION.md`](docs/PRESENTATION.md) |
+| Browser checks (Playwright, run outside the project dependencies) | [`qa/browser/README.md`](qa/browser/README.md) |
 | Specification | [`docs/VISIONARY_PROJECT_DOCUMENTATION_v4.md`](docs/VISIONARY_PROJECT_DOCUMENTATION_v4.md) |
 | Supabase setup, migrations, two-account RLS check | [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md) |
 | Design system | [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) |

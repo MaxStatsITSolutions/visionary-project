@@ -81,6 +81,8 @@ budget values are the stable codes in `src/content/taxonomy.ts` (DEC-022).
 | `src/motion/` | Animation engine, reduced-motion preference and toggle |
 | `supabase/migrations/` | SQL migrations (run in the Supabase SQL editor) |
 | `supabase/tests/local/` | Local PostgreSQL rehearsal of the policies and migration 003 (never a real project) |
+| `qa/browser/` | Playwright scripts (mocked Supabase); Playwright is not a project dependency |
+| `docs/PRESENTATION.md` | Presentation checklist, connecting the dev Supabase project |
 | `docs/FINAL_DELIVERY.md` | Final delivery: status, test evidence, deployment, demo script, manual actions |
 | `docs/DESIGN_SYSTEM.md` | Tokens, sheet language, components, motion, accessibility |
 | `docs/PROJECT_STATE.md` | Verified current state, blockers, priorities |

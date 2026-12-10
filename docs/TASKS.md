@@ -143,7 +143,7 @@ Owner D1 (from D2) · P2 · REVIEW · #16
 
 ### I-06 · End-to-end check against real Supabase
 Owner D1 (from D2) · P1 · BLOCKED (dev project access)
-- [x] Same journey passed against a mocked Supabase API (75/75, `FINAL_DELIVERY.md` §9).
+- [x] Same journey passed against a mocked Supabase API (74/74, `FINAL_DELIVERY.md` §9).
 - [ ] Magic link sign-in and sign-out on `localhost:5173` with real email.
 - [ ] Studio save with and without a photo; row and object path `<user_id>/<project_id>/…` present.
 - [ ] Projects list, sheet, edit, delete (row and photo removed); signed URL expires.

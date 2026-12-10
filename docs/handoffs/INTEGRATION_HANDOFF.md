@@ -24,7 +24,7 @@ Keep at most one "Previous" summary.
 - `supabase/tests/local/`: migrations and RLS rehearsed on plain PostgreSQL 16 (A vs B, anon, 003).
 
 **Tests performed:** local PostgreSQL policy run (all expectations met, six expected refusals);
-mocked Supabase end-to-end journey 75/75 (Playwright); lint, type check, build.
+mocked Supabase end-to-end journey 74/74 (Playwright); lint, type check, build.
 
 **Not performed:** Anything against real Supabase (no credentials in the session): magic-link email,
 real save, the two-account check (§5 of `SUPABASE_SETUP.md`), migration 003.

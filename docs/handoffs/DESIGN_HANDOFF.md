@@ -22,7 +22,7 @@ Keep at most one "Previous" summary.
 
 **Tests performed:** lint, type check, build; Playwright: 54 screen × width combinations, keyboard
 focus on 233 stops, reduced motion (OS and toggle), slider with mouse/keyboard/touch, 3D with and
-without WebGL, context loss, touch; mocked end-to-end journey 75/75. Screenshots reviewed at
+without WebGL, context loss, touch; mocked end-to-end journey 74/74. Screenshots reviewed at
 360 / 768 / 1440 px.
 
 **Not performed:** Real Supabase; Safari/Firefox/real phones; screen readers; Lighthouse.

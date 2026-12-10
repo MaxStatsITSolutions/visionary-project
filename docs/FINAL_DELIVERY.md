@@ -174,7 +174,7 @@ any Supabase project** (no access and no approval in this session).
 |---|---|---|
 | **Real Supabase** | — | **Not performed.** No Supabase credentials or project access were available in this session. Nothing in this document claims a real Supabase test. |
 | **Local PostgreSQL 16** (plain Postgres with stand-ins for `auth.uid()` and `storage.*`; scripts in `supabase/tests/local/`) | Migrations 001–003; user A vs B: select/update/delete/insert on `projects`; list, upload and delete in Storage; anonymous access; 003 conversion, preserved unknown value, unchanged `updated_at`, constraints on new and edited rows, `VALIDATE` | All expectations met (2026-12-10). Six expected refusals: four RLS violations, two check violations. |
-| **Mocked browser journey** (Playwright, Chromium; Supabase Auth/PostgREST/Storage replaced by an in-test mock at the network layer; mock-configured production build) | Home → Explore (filter carried from Home, search, empty state, images, slider by keyboard and mouse, dialog focus) → Studio (prefill, validation, file type, preview, review, signed-out prompt) → Sign in (one h1/main, no diagnostics, validation, cooldown, redirect URL) → magic link (token removed from URL, draft and photo restored) → save with a simulated network failure and retry (exactly one row, one object, codes stored, path `<user>/<project>/…`) → details (signed photo) → edit → Back/Forward → delete (partial failure reported, then complete) → Account → sign out; plus a network-failure state, an unknown project id, an expired link, and the console | **75 / 75 checks passed** on the final build |
+| **Mocked browser journey** (Playwright, Chromium; Supabase Auth/PostgREST/Storage replaced by an in-test mock at the network layer; mock-configured production build) | Home → Explore (filter carried from Home, search, empty state, images, slider by keyboard and mouse, dialog focus) → Studio (prefill, validation, file type, preview, review, signed-out prompt) → Sign in (one h1/main, no diagnostics, validation, cooldown, redirect URL) → magic link (token removed from URL, draft and photo restored) → save with a simulated network failure and retry (exactly one row, one object, codes stored, path `<user>/<project>/…`) → details (signed photo) → edit → Back/Forward → delete (partial failure reported, then complete) → Account → sign out; plus a network-failure state, an unknown project id, an expired link, and the console | **74 / 74 checks passed** (re-run on 2026-12-10 after the fixes below). An earlier report said 75 / 75: one of those "checks" could not fail and was removed. |
 | **Browser — responsive and structure** | 9 screens × 360, 375, 768, 1024, 1440, 1920 px (signed in, long title and email): horizontal overflow, `h1` count, `main` count, images without `alt`, unnamed buttons, skipped heading levels, touch targets < 44 px (≤ 768 px) | **54 / 54 clean** |
 | **Browser — keyboard** | Tab through Home, Explore, How it works, Studio, Sign in, Privacy (233 focus stops) | Every button shows the focus ring; text fields show MUI's focused border and label. Before the fix in this PR, 86 of 90 stops had **no** visible focus. |
 | **Browser — reduced motion** | OS setting and the site's Motion toggle, 6 screens | No content left hidden, no looping animations |
@@ -182,6 +182,7 @@ any Supabase project** (no access and no approval in this session).
 | **Browser — 3D** | WebGL (SwiftShader), WebGL disabled, context loss, reduced motion, touch swipe, idle rendering, chunk loading | Chunk loads only near the section; 0 draw calls when still; fallbacks show the drawing with a note |
 | **Static** | `npm ci`, `npm run lint` (0 warnings), `tsc -b`, `npm run build`; production bundle searched for the dev panel and secrets; `.gitignore` covers `.env*` except `.env.example` | Pass |
 | **Static — colour contrast** (WCAG formula on the theme tokens) | Text colours against their backgrounds; every use of plain `copper` as text | `ink` 15.4 : 1, `inkSoft` 7.4, `copperDeep` 5.1 on `canvas`; `copper` text only on `ink` (4.9). Not measured: the large heading over the dark transformation image (depends on the photo) |
+| **Reproducing these** | The browser scripts are in `qa/browser/` (Playwright from the machine, not a project dependency); manual equivalents are in its README | — |
 | **Not tested** | Real email delivery; real Supabase; Safari, Firefox and real phones; screen readers (NVDA, VoiceOver); Lighthouse (not installed, and no dependency may be added) | — |
 
 ## 10. Security verification
@@ -232,6 +233,13 @@ Vite still prints its 500 kB warning, for the lazy 3D chunk only. Images are Web
 - The Account screen cannot change the email or delete the whole account (stated on the screen;
   deleting an account needs a server-side function with the service role, which is out of scope).
 - Some commit subjects on this branch cite task IDs that do not match `TASKS.md`; §18 has the correct mapping.
+- Minor, found in the final review and left as they are:
+  - The Studio draft belongs to the device, not to the account. After signing out, the next person on that browser sees the previous draft.
+  - When a sign-in link fails verification on the server, its tokens stay in the address bar. The visitor sees the Sign-in form, but not the "expired" message.
+  - "Sign in" in the "session ended" notice returns to the Sign-in screen, not to My projects.
+- Fixed in the final review:
+  - Studio crashed on non-HTTPS LAN addresses, because `crypto.randomUUID` needs a secure context. It now falls back to `getRandomValues`.
+  - Save could create a second project if the duplicate-id re-check itself failed on the network. It now keeps the same id and asks for a retry.
 
 ## 13. Deployment
 

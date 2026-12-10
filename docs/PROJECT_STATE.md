@@ -37,7 +37,7 @@ preserved; no work by D2 after 2026-12-04 is claimed here.
 | M2 | Design system + layout | ✅ | `src/theme/`, `docs/DESIGN_SYSTEM.md` |
 | M3 | Homepage + before/after | ✅ | PR #8, #14; slider checked with mouse, keyboard, touch |
 | M4 | Explore gallery | ✅ | PR #16 — one catalogue on shared codes, WebP concepts, drawn studies |
-| M5 | Studio wizard | ✅ code · ❓ real save | PR #16 — mocked journey 75/75 |
+| M5 | Studio wizard | ✅ code · ❓ real save | PR #16 — mocked journey 74/74 |
 | M6 | Supabase Auth + RLS schema | ✅ code · ⚠️ policies checked locally · ❓ real two-account check | Migrations `001`–`003`; `supabase/tests/local/` |
 | M7 | Projects CRUD + private Storage | ✅ code · ❓ real Supabase | PR #16 — mocked journey |
 | M8 | 3D polish | ✅ | PR #16 — lazy React Three Fiber model with drawing fallback (DEC-025) |
@@ -72,7 +72,7 @@ preserved; no work by D2 after 2026-12-04 is claimed here.
 - Policy-level RLS and Storage isolation verified on local PostgreSQL 16 with Supabase stand-ins
   (`supabase/tests/local/`): user B cannot read, change, delete or create user A's rows or photos;
   anonymous access is refused.
-- Mocked end-to-end journey (Playwright, Supabase mocked at the network layer): 75/75 checks.
+- Mocked end-to-end journey (Playwright, Supabase mocked at the network layer): 74/74 checks (scripts in `qa/browser/`).
 - Responsive and structure sweep: 9 screens × 6 widths (360–1920 px): no overflow, one `h1` and one
   `main` each, no unlabelled images or buttons, no heading skips, touch targets ≥ 44 px.
 - Keyboard focus is visible on every button (fixed in PR #16; before, MUI hid it on 86 of 90 stops).
