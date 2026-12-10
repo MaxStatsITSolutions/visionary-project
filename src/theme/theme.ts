@@ -136,6 +136,30 @@ export const theme = createTheme({
     MuiDivider: {
       styleOverrides: { root: { borderColor: colors.line } },
     },
+    // Notices read as annotations on the sheet: paper ground, ink text and a
+    // coloured rule on the left, instead of the default blue/green/red panels.
+    MuiAlert: {
+      styleOverrides: {
+        root: {
+          borderRadius: 0,
+          color: colors.ink,
+          backgroundColor: colors.white,
+          border: `1px solid ${colors.line}`,
+          borderLeftWidth: 3,
+          alignItems: 'flex-start',
+          '& .MuiAlert-message': { lineHeight: 1.55 },
+          '& .MuiAlert-action': { paddingTop: 0, alignItems: 'center' },
+          variants: [
+            { props: { severity: 'info' }, style: { borderLeftColor: colors.ink, '& .MuiAlert-icon': { color: colors.ink } } },
+            { props: { severity: 'success' }, style: { borderLeftColor: colors.sage, '& .MuiAlert-icon': { color: '#5F6F5A' } } },
+            { props: { severity: 'warning' }, style: { borderLeftColor: colors.copper, '& .MuiAlert-icon': { color: colors.copperDeep } } },
+            { props: { severity: 'error' }, style: { borderLeftColor: '#A4372A', '& .MuiAlert-icon': { color: '#A4372A' } } },
+            // The session notice is a filled, dark alert (App.tsx): keep its own colours.
+            { props: { variant: 'filled' }, style: { border: 0, color: colors.canvas, backgroundColor: colors.ink, '& .MuiAlert-icon': { color: colors.copper } } },
+          ],
+        },
+      },
+    },
     MuiLink: {
       defaultProps: { underline: 'none' },
       styleOverrides: {
