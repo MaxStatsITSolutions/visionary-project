@@ -88,7 +88,7 @@ export function StylesIndexSection({ onNavigate }: { onNavigate: Navigate }) {
                 onPointerEnter={() => setActive(s.id)}
                 onFocus={() => setActive(s.id)}
                 onBlur={() => setActive(null)}
-                onClick={() => onNavigate('explore')}
+                onClick={() => onNavigate('explore', { style: s.id })}
                 data-cursor="View"
                 aria-label={`${s.name}: ${s.descriptor} Explore this direction`}
                 sx={{
