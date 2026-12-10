@@ -1,110 +1,120 @@
 # Project state
 
-The verified state of `main`. Update it when a milestone changes what is true here.
+The verified state of the project. Update it when a milestone changes what is true here.
 Tasks live in [`TASKS.md`](TASKS.md), decisions in [`DECISIONS.md`](DECISIONS.md),
-session context in [`handoffs/`](handoffs/).
+session context in [`handoffs/`](handoffs/). The full delivery record, with test evidence,
+is [`FINAL_DELIVERY.md`](FINAL_DELIVERY.md).
 
 | | |
 |---|---|
-| **Last verified** | 2026-12-04 |
-| **Commit** | `a4320b9c2dc0fba75f5dd76943207906829a8626` (`main`, merge of PR #14) |
-| **Verified by** | Context audit on branch `claude/vigilant-goodall-xhnypt` |
-| **CI on that commit** | `build` ✅ |
+| **Last verified** | 2026-12-10 |
+| **Branch** | `claude/funny-heisenberg-470aep` — final completion PR **#16** into `main` |
+| **Based on** | `main` at `a4320b9` (merge of PR #14); PR #15 merged into the branch (`44d5580`) |
+| **Verified by** | Final completion session (Claude Code, cloud) |
+| **CI** | `build` runs on PR #16 (see the PR) |
 
 **Legend:** ✅ verified (checked in code, CI or a command) · ⚠️ partial · ❌ missing or broken ·
-❓ unverified (claimed or assumed; no evidence in the repo).
+❓ unverified (claimed or assumed; no evidence in the repo) · ⛔ blocked / conditional.
 
 ## Team
 
 | | Who | Area |
 |---|---|---|
-| **D1** — Design & Frontend | MaxStatsITSolutions | Creative direction, design system, homepage, motion, presentation, responsive, accessibility, performance, final visual QA |
-| **D2** — Data & Integration | Berkay Emin (berkluciano) | Supabase, auth, database, Storage, RLS, Studio and Explore logic, integration, deployment |
+| **D1** — Design & Frontend | MaxStatsITSolutions | Creative direction, design system, homepage, motion, presentation, QA |
+| **D2** — Data & Integration | Berkay Emin (berkluciano) | Supabase, auth, database, Storage, RLS, Studio and Explore logic, deployment |
 
-Two other former contributors (stu2401561043-lang, ivailo123516-lab) are no longer active.
-File ownership and coordination rules: [`TEAM_WORKFLOW.md`](TEAM_WORKFLOW.md).
+**Final completion (2026-12-10):** D1 took over **all remaining implementation**, including every
+open D2 task, through a Claude Code session working from D1's final completion directive (DEC-023).
+D2's earlier merged work (auth, migrations `001`/`002`, Projects CRUD, the Explore `&` fix) is
+preserved; no work by D2 after 2026-12-04 is claimed here.
 
 ## Milestones (spec §18)
 
 | | Milestone | State | Evidence |
 |---|---|---|---|
 | M0 | Idea and constraints approved | ❓ | No record of mentor sign-off in the repo |
-| M1 | Scaffold + CI | ✅ done | PR #1, #6; CI green on `main` |
-| M2 | Design system + layout | ✅ done | PR #8 (`src/theme/`, `src/components/layout/`) |
-| M3 | Homepage + before/after | ✅ done, visual review open | PR #8, #14 (accessible slider restored) — D-01 |
-| M4 | Explore gallery | ⚠️ partial | PR #12; placeholder images, mismatched taxonomy — I-04, I-05, D-05 |
-| M5 | Studio wizard | ✅ code done, ❓ real save | PR #3, #8 |
-| M6 | Supabase Auth + RLS schema | ✅ code done, ❓ two-account check | PR #4, #5; migrations `001`, `002` — I-02 |
-| M7 | Projects CRUD + private Storage | ✅ code done, ❓ real Supabase | PR #9, #11 (tested against a mocked API only) |
-| M8 | 3D polish | ❌ not started (optional) | D-08 |
-| M9 | QA, docs, deployment, demo | ⚠️ docs only | I-07, D-10 |
+| M1 | Scaffold + CI | ✅ | PR #1, #6; CI `build` |
+| M2 | Design system + layout | ✅ | `src/theme/`, `docs/DESIGN_SYSTEM.md` |
+| M3 | Homepage + before/after | ✅ | PR #8, #14; slider checked with mouse, keyboard, touch |
+| M4 | Explore gallery | ✅ | PR #16 — one catalogue on shared codes, WebP concepts, drawn studies |
+| M5 | Studio wizard | ✅ code · ❓ real save | PR #16 — mocked journey 75/75 |
+| M6 | Supabase Auth + RLS schema | ✅ code · ⚠️ policies checked locally · ❓ real two-account check | Migrations `001`–`003`; `supabase/tests/local/` |
+| M7 | Projects CRUD + private Storage | ✅ code · ❓ real Supabase | PR #16 — mocked journey |
+| M8 | 3D polish | ✅ | PR #16 — lazy React Three Fiber model with drawing fallback (DEC-025) |
+| M9 | QA, docs, deployment, demo | ✅ QA + docs · ⛔ deployment | `FINAL_DELIVERY.md`; hosting undecided (DEC-014) |
 | M10 | AI provider integration (optional) | ⛔ conditional | Needs mentor approval + secure key handling (DEC-012) |
 
 ## Screens
 
-| Screen | State | Owner |
+| Screen | URL | State |
 |---|---|---|
-| Home | ✅ Drawing-set homepage, motion, slider | D1 |
-| Explore | ⚠️ Works with placeholder SVGs; see known issues | D2 logic · D1 visuals |
-| How it works | ❌ Placeholder | D1 (D-02) |
-| Studio | ✅ Formik wizard, draft, photo, save | D2 logic · D1 visuals |
-| My projects / Project details | ✅ List, sheet, edit, delete, signed photo URLs | D2 logic · D1 visuals |
-| Sign in | ✅ Magic link; ⚠️ public connection check below the form | D2 (I-01) · D1 (D-05) |
-| Profile | ❌ Placeholder | D2 logic (I-08) · D1 presentation (D-03) |
-| Privacy | ❌ Placeholder | D1 (D-04), content input from D2 |
+| Home | `#/` | ✅ Drawing-set homepage, lens, full sheet, comparison, styles index |
+| Explore | `#/explore` | ✅ Search, filters, concept sheets, comparison, start a project |
+| How it works | `#/how-it-works` | ✅ Five chapters, comparison, 3D model, real-vs-demo panel |
+| Studio | `#/studio` | ✅ Four-step Formik wizard, drafts, photo, idempotent save |
+| Sign in | `#/sign-in` | ✅ Magic link, errors, cooldown, return; diagnostics only in `npm run dev` |
+| My projects / Project | `#/projects`, `#/projects/<id>` | ✅ Register, sheet, signed photo, edit, delete |
+| Account | `#/profile` | ✅ Identity, session, project count, sign-out |
+| Privacy | `#/privacy` | ✅ Ten clauses; owner confirmations marked "To confirm" |
 
-## Verified facts (2026-12-04)
+## Verified facts (2026-12-10)
 
-- `npm ci`, `npm run lint` (oxlint, 0 warnings) and `npm run build` pass.
-- The build is one JS chunk of 675 kB (208 kB gzip); Vite warns about size. No code splitting (D-09).
-- No forbidden library is in `package.json`.
-- `three`, `@react-three/fiber`, `@types/three` and `@mui/icons-material` are installed but never imported.
-- `src/.env` was committed in PR #12 and deleted in `1e7042a`. It contained only `VITE_SUPABASE_URL`
-  and an `sb_publishable_…` key (public by design). It remains in Git history; no rewrite planned.
-  Only `.env.example` is tracked; `.gitignore` covers `.env`, `.env.*`, `*.env`.
-- The before/after slider on `main` is the accessible one (`role="slider"`, keyboard, ARIA) — PR #14.
-- Studio saves the style **display name** (`style.name`) into `projects.interior_style`, and room type
-  and budget as display text. The database has no constraint on these columns (I-03, S-03).
-- `main` is **not protected**; squash and rebase merges are enabled (S-02).
-- No open pull requests. Branch `fix/explore-image-ampersand` (`66819e2`) holds an unreviewed fix with no PR (I-04).
+- `npm ci`, `npm run lint` (oxlint, 0 warnings), `tsc -b` and `npm run build` pass.
+- First-load JavaScript is 524.3 kB raw / 172.9 kB gzip (was one 675.2 / 208.3 kB chunk). Screens,
+  the Supabase SDK and the 3D model (928.4 / 246.7 kB) load on demand; Vite's size warning
+  remains for the lazy 3D chunk only.
+- `package.json` and `package-lock.json` are unchanged from `main`; no forbidden library is used.
+  `three` and `@react-three/fiber` are now used (lazy 3D); `@mui/icons-material` is used.
+- Studio saves stable codes (`living-room`, `japandi`, `2k-5k`, …); labels are derived
+  (`src/content/taxonomy.ts`), and legacy labels in old rows and drafts are understood.
+- Migration `003_stable_codes.sql` is prepared and tested on local PostgreSQL 16; **not executed on
+  any Supabase project**.
+- Policy-level RLS and Storage isolation verified on local PostgreSQL 16 with Supabase stand-ins
+  (`supabase/tests/local/`): user B cannot read, change, delete or create user A's rows or photos;
+  anonymous access is refused.
+- Mocked end-to-end journey (Playwright, Supabase mocked at the network layer): 75/75 checks.
+- Responsive and structure sweep: 9 screens × 6 widths (360–1920 px): no overflow, one `h1` and one
+  `main` each, no unlabelled images or buttons, no heading skips, touch targets ≥ 44 px.
+- Keyboard focus is visible on every button (fixed in PR #16; before, MUI hid it on 86 of 90 stops).
+- Reduced motion (OS setting and site toggle) leaves no hidden content and no looping animation.
+- The connection-check panel is only in `npm run dev`; it is not in `dist/`.
+- `.gitignore` covers `.env`, `.env.*`, `*.env`; only `.env.example` is tracked. The repository is public.
+- Branch protection on `main` (read via the GitHub API, 2026-12-10): 1 approval, stale approvals
+  dismissed, required check `build`, up-to-date branches, conversation resolution, enforced for
+  admins, no force pushes or deletions; merge commits only (squash and rebase disabled).
+- PR #15 is open as a draft; its commits are contained in PR #16.
 
 ## Unverified — do not assume
 
-- Whether a development Supabase project has migrations `001` and `002` applied. (`002` says the bucket
-  was "first created in the dashboard", and the deleted `.env` pointed at a real project, so one probably exists.)
-- Magic-link sign-in, Studio save and Projects CRUD against **real** Supabase. PR #11 was tested against
-  a mocked API; PR #8 states real Supabase was not tested; PR #4/#5 record no tests.
-- The two-account RLS check (`docs/SUPABASE_SETUP.md` §5) — never recorded as done.
+- Anything against **real Supabase**: magic-link email, Studio save, Projects CRUD, signed URLs,
+  the two-account RLS check (`SUPABASE_SETUP.md` §5). No credentials were available.
+- Whether a development Supabase project has `001` and `002` applied.
+- Safari, Firefox, real phones, screen readers; Lighthouse scores (not run).
 - Any mentor approval not listed as approved in `DECISIONS.md`.
-- Licensing of the interior images: provenance is **reported** (generated by D1 with ChatGPT), not formally verified (DEC-011).
+- Licensing of the interior images: provenance is **reported** (generated by D1 with ChatGPT), not verified (DEC-011).
 
 ## Known issues
 
 | # | Issue | Task |
 |---|---|---|
-| 1 | Explore placeholders break for titles containing `&` | I-04 |
-| 2 | Explore style/room lists differ from `src/content/styles.ts` and Studio | S-03, I-05 |
-| 3 | Studio stores display names, not stable codes | S-03, I-03 |
-| 4 | Explore "Create Project" bypasses `App` navigation (no scroll-to-top, no title update) | I-05 |
-| 5 | Sign-in screen: nested `<main>` and two `h1` (from `ConnectionCheckScreen`) | I-01, D-05 |
-| 6 | Explore uses 13 hard-coded hex colours instead of theme tokens | D-05 |
-| 7 | Single 675 kB bundle | D-09 |
+| 1 | Library warning `THREE.Clock … deprecated` when the 3D model loads (R3F 9.8 + three 0.187) | needs a dependency update (team + mentor) |
+| 2 | Vite chunk-size warning for the lazy 3D chunk | accepted (DEC-025) |
+| 3 | Google Fonts load from Google | DEC-010 · optional self-hosting |
+| 4 | Some commit subjects on the branch cite task IDs that do not match `TASKS.md` | mapping in `FINAL_DELIVERY.md` §18 |
 
 ## Blockers and risks
 
 | Blocker / risk | Impact | Task |
 |---|---|---|
-| No branch protection on `main` | Unreviewed or red-CI merges possible | S-02 (admin) |
-| No verified access to a dev Supabase project for both developers | Blocks every real-data check | I-02, I-06 |
-| Public connection check | Exposes host, signed-in email, schema hints | I-01 |
-| Hosting and production key ownership undecided | Blocks deployment | S-01, I-07 |
-| Google Fonts sends visitor IPs to Google; Privacy screen missing | GDPR notice gap | D-04 |
-| Image provenance only self-reported | Spec §6.3 asks for provable licence | D-11, DEC-011 |
+| No verified access to a dev Supabase project | Real-data checks not done | I-02, I-06 |
+| Migration 003 needs approval to run | Old rows keep labels until run (the app handles both) | I-09 |
+| Hosting and production key ownership undecided | Blocks deployment | S-01, I-07, DEC-014 |
+| Image provenance only self-reported | Spec §6.3 asks for provable licence | DEC-011 |
+| Privacy facts to confirm (controller, region, retention) | Privacy screen marks them "To confirm" | S-05 |
 
 ## Current priorities
 
-1. **S-02** branch protection (admin, P0).
-2. **I-01** restrict the connection check · **I-04** review and land the `&` fix.
-3. **S-03 → I-03** stable style codes (shared contract first).
-4. **I-02 / I-06** real Supabase verification with two accounts.
-5. **D-01** visual review of the slider · **D-09** code splitting.
+1. Review and merge PR #16.
+2. **I-02 / I-06**: two-account check and real end-to-end on the dev Supabase project.
+3. **I-09**: run migration 003 (dev, then production) after approval.
+4. **S-01 / S-05**: mentor answers and Privacy confirmations; then **I-07** deployment.

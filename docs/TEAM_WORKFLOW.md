@@ -4,6 +4,14 @@ How the two of us split the work and keep `main` stable. Commands are in `CONTRI
 product rules in `docs/VISIONARY_PROJECT_DOCUMENTATION_v4.md`; current status in
 `docs/PROJECT_STATE.md`; work items in `docs/TASKS.md`.
 
+## Final completion (2026-12-10)
+
+For the final delivery D1 took over **all remaining implementation**, including the open D2 tasks,
+through a Claude Code session (DEC-023). The final directive allowed one pull request (#16) for
+all remaining tasks instead of one per task. The split below stays as the record of who owned what
+and as the rule for any later work; shared contracts still change only by agreement, and every
+merge still needs the other developer's (or another reviewer's) approval.
+
 ## Who owns what
 
 | | Developer | Owns |
@@ -16,12 +24,13 @@ Roles, not silos: both review each other's pull requests.
 | Area | Main files | Owner |
 |---|---|---|
 | Theme, tokens, layout, drawing sheet, motion, homepage | `src/theme/`, `src/components/`, `src/motion/`, `src/screens/home/` | D1 |
-| Auth, Supabase client, connection check | `src/features/auth/`, `src/lib/`, `src/features/connectionCheck/` | D2 |
+| Auth, Supabase client, dev-only connection panel | `src/features/auth/`, `src/lib/`, `src/features/devtools/` | D2 |
 | Studio logic, save, validation | `src/features/studio/` (except presentation) | D2 |
 | Projects data and services | `src/features/projects/projectsService.ts`, `useSignedPhoto.ts` | D2 |
-| Explore catalog and filter logic | `src/data/`, `src/types/explore.ts` | D2 |
+| Codes, catalogue and filter logic | `src/content/taxonomy.ts`, `src/content/concepts.ts`, `src/content/styles.ts` | D2 (codes) · D1 (labels, visuals) |
+| 3D model | `src/features/room3d/` | D1 |
 | Screen presentation (Explore, Studio, Projects, Profile, Privacy, How it works) | `src/screens/`, feature `components/` | D1 (layout, theming) with D2 (data, behaviour) |
-| Migrations, CI | `supabase/migrations/`, `.github/workflows/` | D2 |
+| Migrations, local policy tests, CI | `supabase/migrations/`, `supabase/tests/local/`, `.github/workflows/` | D2 |
 
 **Split rule:** data contracts and behaviour belong to D2; how it looks belongs to D1.
 - **Profile:** D2 provides auth/data logic, D1 builds the presentation.
@@ -35,7 +44,7 @@ and list the dependency in `docs/TASKS.md` → "Shared-file dependencies".
 - `src/App.tsx` (screen switch, layout shell)
 - Navigation: `src/features/navigation/`, `src/types/navigation.ts`
 - Auth state: `src/features/auth/`, `src/store/index.ts`
-- Style and room data: `src/content/styles.ts`, `src/features/studio/constants.ts`, Explore types/catalog
+- Style, room and budget codes: `src/content/taxonomy.ts`, `src/content/styles.ts`, `src/content/concepts.ts`, `src/features/studio/constants.ts`
 - Project data types (`Project`, `StudioFormValues`)
 - Supabase schema (`supabase/migrations/`)
 - Shared UI in `src/components/` and the theme
@@ -49,7 +58,8 @@ Changes to shared files go in small PRs that do one thing.
 - Merge only with green CI, one approval from the other developer and resolved conversations.
 - Merge with a **merge commit** — not squash, not rebase (DEC-017).
 - Stacked work targets the earlier branch first and is re-targeted to `main` after it merges.
-- Never push directly to `main`. Branch protection is still to be enabled (S-02).
+- Never push directly to `main`. Branch protection is on (S-02): 1 approval, required `build`,
+  up-to-date branch, resolved conversations, enforced for admins, no force pushes or deletions.
 
 ## Milestone end (every PR that finishes a task)
 

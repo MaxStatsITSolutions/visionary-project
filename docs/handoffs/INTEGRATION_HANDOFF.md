@@ -8,29 +8,35 @@ Keep at most one "Previous" summary.
 
 | | |
 |---|---|
-| **Date** | 2026-12-04 |
-| **Branch** | `claude/vigilant-goodall-xhnypt` (docs only, written by D1's session as a starting point) |
-| **Base commit** | `a4320b9c2dc0fba75f5dd76943207906829a8626` |
-| **Task** | S-00 Persistent context and team reorganization |
+| **Date** | 2026-12-10 |
+| **Branch** | `claude/funny-heisenberg-470aep` → PR #16 into `main` |
+| **Base commit** | `main` `a4320b9` |
+| **Task** | Open D2 tasks taken over by D1 for the final delivery (DEC-023): I-01, I-03, I-04, I-05, I-08; I-02, I-06, I-07 prepared but blocked |
 
-**Completed (integration-relevant findings)**
-- `src/.env` removal verified (`1e7042a`): only public URL + publishable key; still in history; no rewrite (DEC-019).
-- PR #14 slider fix is on `main`; nothing to redo.
-- Studio stores `style.name` in `projects.interior_style`; no DB constraint on style, room or budget (I-03).
-- Connection check is public on the Sign-in screen (I-01).
-- `fix/explore-image-ampersand` (`66819e2`) has an unreviewed fix and no PR (I-04).
+**Completed (integration)**
+- Stable codes (DEC-022) in `src/content/taxonomy.ts`; Studio, Explore, Projects and Account use them;
+  legacy labels in rows and drafts are mapped. Migration `003_stable_codes.sql` **prepared, not run**.
+- Auth: session start-up with a watchdog, expiry and link errors, return to the asking screen,
+  sign-out; connection panel only in `npm run dev` (I-01).
+- Studio save is idempotent (DEC-024); photo draft in IndexedDB; failed upload/insert recoverable.
+- Projects: edit of every field, photo-first delete with safe partial failure, signed URL refresh.
+- Hash URLs synced with the navigation slice (DEC-020); Supabase SDK loaded on demand.
+- `supabase/tests/local/`: migrations and RLS rehearsed on plain PostgreSQL 16 (A vs B, anon, 003).
 
-**Modified files:** Documentation only (see `DESIGN_HANDOFF.md`). No code, migration or `package.json` change.
+**Tests performed:** local PostgreSQL policy run (all expectations met, six expected refusals);
+mocked Supabase end-to-end journey 75/75 (Playwright); lint, type check, build.
 
-**Tests performed:** `npm ci`, `npm run lint`, `npm run build` pass.
+**Not performed:** Anything against real Supabase (no credentials in the session): magic-link email,
+real save, the two-account check (§5 of `SUPABASE_SETUP.md`), migration 003.
 
-**Not performed:** Any real Supabase call; migrations not run; two-account RLS check not done (I-02);
-magic link, Studio save and Projects CRUD never recorded as tested against real Supabase (I-06).
+**Known issues for D2:** dev project access (I-02, I-06); 003 needs approval (I-09); hosting and
+production keys undecided (DEC-014, I-07).
 
-**Known issues for D2:** No confirmed dev Supabase project shared by both developers; hosting and
-production key ownership undecided (DEC-014); Explore taxonomy differs from Studio (S-03, I-05).
+**Next recommended task:** with the dev project: §5 two-account check, then I-06, then I-09.
 
-**Next recommended task:** I-01 restrict the connection check (small, security), then I-04 review the
-`&` fix. Start S-03 with D1 before I-03.
+**Fresh session?** Yes — start from `FINAL_DELIVERY.md` §15 (remaining manual actions).
 
-**Fresh session?** Yes — begin with the session protocol in `CLAUDE.md`.
+## Previous
+
+2026-12-04 · S-00 starting point written by D1's session: `.env` removal verified, codes and
+connection-check issues identified (now addressed in PR #16).

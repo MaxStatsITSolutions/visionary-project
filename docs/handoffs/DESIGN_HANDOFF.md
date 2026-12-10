@@ -8,28 +8,34 @@ Keep at most one "Previous" summary.
 
 | | |
 |---|---|
-| **Date** | 2026-12-04 |
-| **Branch** | `claude/vigilant-goodall-xhnypt` (docs only) |
-| **Base commit** | `a4320b9c2dc0fba75f5dd76943207906829a8626` |
-| **Task** | S-00 Persistent context and team reorganization |
+| **Date** | 2026-12-10 |
+| **Branch** | `claude/funny-heisenberg-470aep` → PR #16 into `main` |
+| **Base commit** | `main` `a4320b9` (PR #15 merged into the branch as `44d5580`) |
+| **Task** | Final completion: every remaining D1 task and, by takeover (DEC-023), every open D2 task |
 
-**Completed**
-- Repository audit; verified state recorded in `../PROJECT_STATE.md`.
-- Task list with owners (`../TASKS.md`), decisions (`../DECISIONS.md`), both handoffs.
-- `CLAUDE.md`, `TEAM_WORKFLOW.md`, `README.md`, PR template updated for two developers.
+**Completed (design)**
+- How it works (H-300), Account (A-100) and Privacy (L-001) screens; sheet headers on every screen.
+- Explore rebuilt on the shared codes with WebP renders and drawn room studies; Sign-in restyled.
+- Interactive 3D cutaway of the sample room (`src/features/room3d/`), lazy, with drawing fallback.
+- Alerts in the drawing-set style; keyboard focus ring restored on all MUI buttons (it was hidden).
+- Code splitting: first-load JS 524 kB (was 675 kB); `docs/DESIGN_SYSTEM.md`; `docs/FINAL_DELIVERY.md`.
 
-**Modified files:** `CLAUDE.md`, `README.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `docs/TEAM_WORKFLOW.md`,
-new `docs/PROJECT_STATE.md`, `docs/TASKS.md`, `docs/DECISIONS.md`, `docs/handoffs/*`. No product code.
+**Tests performed:** lint, type check, build; Playwright: 54 screen × width combinations, keyboard
+focus on 233 stops, reduced motion (OS and toggle), slider with mouse/keyboard/touch, 3D with and
+without WebGL, context loss, touch; mocked end-to-end journey 75/75. Screenshots reviewed at
+360 / 768 / 1440 px.
 
-**Tests performed:** `npm ci`, `npm run lint`, `npm run build` pass. Git, PR and branch state checked via GitHub API.
+**Not performed:** Real Supabase; Safari/Firefox/real phones; screen readers; Lighthouse.
 
-**Not performed:** Browser/visual testing (no UI change). Real Supabase (no access). Slider visual review (D-01).
+**Known issues for D1:** `THREE.Clock` deprecation warning from the libraries; Google Fonts external
+(DEC-010); image licence unverified (DEC-011); Privacy facts to confirm (S-05).
 
-**Known issues for D1:** Explore hard-coded colours and Sign-in heading/landmark problems (D-05);
-675 kB single bundle (D-09); How it works / Profile / Privacy are placeholders; image provenance only
-reported (DEC-011).
+**Next recommended task:** review PR #16 in the browser (the presentation walkthrough in
+`FINAL_DELIVERY.md` §14 covers every screen), then S-05.
 
-**Next recommended task:** D-01 visual review of the slider, then D-09 code splitting (announce the
-`App.tsx` change to D2 first).
+**Fresh session?** Yes — this session's context is captured in `FINAL_DELIVERY.md` and here.
 
-**Fresh session?** Yes — start a fresh session for D-01; this session's audit context is captured here.
+## Previous
+
+2026-12-04 · S-00 (PR #15): repository audit and the context documents (`PROJECT_STATE.md`,
+`TASKS.md`, `DECISIONS.md`, handoffs); docs only.

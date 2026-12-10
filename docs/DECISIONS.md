@@ -17,8 +17,8 @@ Never record a mentor approval without a source.
 |---|---|---|
 | DEC-001 | Strict stack: React, TS, Vite, MUI, Formik, Supabase | Mentor (email) |
 | DEC-002 | No own backend; Supabase is the backend | Mentor (email) |
-| DEC-003 | SPA without a routing library | Mentor (email) default; router pending mentor |
-| DEC-004 | Redux Toolkit for shared state | Allowed (email); current use pending review |
+| DEC-003 | SPA without a routing library | Superseded by DEC-020 |
+| DEC-004 | Redux Toolkit for shared state | Allowed (email); scope superseded by DEC-021 |
 | DEC-005 | Magic-link authentication | Team decision |
 | DEC-006 | Private Storage with short-lived signed URLs | Spec v4 |
 | DEC-007 | Database conventions: trigger `updated_at`, `user_id` default | Team decision |
@@ -29,11 +29,17 @@ Never record a mentor approval without a source.
 | DEC-012 | Real AI generation is conditional | Mentor (email) |
 | DEC-013 | Art direction: Drawing Set + interactive lens | Team decision |
 | DEC-014 | Hosting and production keys | Pending mentor |
-| DEC-015 | Stable style and room codes | Proposed |
-| DEC-016 | Two-developer split | Team decision |
-| DEC-017 | Merge commits only, protected `main` | Team decision; settings not yet applied |
+| DEC-015 | Stable style and room codes | Superseded by DEC-022 |
+| DEC-016 | Two-developer split | Team decision; implementation ownership superseded by DEC-023 |
+| DEC-017 | Merge commits only, protected `main` | Team decision; settings applied (verified 2026-12-10) |
 | DEC-018 | Repository-based context management | Team decision |
 | DEC-019 | Env files: only `.env.example` tracked | Team decision |
+| DEC-020 | Hash URLs synced with Redux (no routing library) | Team decision (final directive); pending mentor note |
+| DEC-021 | Redux scope: navigation and auth only | Team decision (final directive); pending mentor review |
+| DEC-022 | Stable codes implemented, migration 003 prepared | Team decision (final directive); 003 not executed |
+| DEC-023 | Final completion: D1 takes over remaining D2 work | Team decision (D1, 2026-12-10) |
+| DEC-024 | Idempotent Studio save; drafts stay on the device | Team decision (final directive) |
+| DEC-025 | 3D: lazy React Three Fiber model with drawing fallback | Team decision (final directive); pending mentor note |
 
 ---
 
@@ -52,7 +58,7 @@ Never record a mentor approval without a source.
 **Decision:** Screens switch through the Redux `navigation` slice (`navigateTo`, `openProject`); no URLs per screen.
 **Trade-off:** No deep links or browser Back/Forward per screen (spec §4).
 **Alternatives:** React Router — needs mentor approval (spec §21 question 2).
-**Status:** Spec default. Router: Pending mentor.
+**Status:** Spec default. Router: Pending mentor. **Superseded by DEC-020** (2026-12-10): URLs without a routing library.
 
 ### DEC-004 · Redux Toolkit
 **Decision:** Redux Toolkit holds `navigation`, `auth` and `connectionCheck` state (added in PR #2, #4, #5).
@@ -60,7 +66,7 @@ Never record a mentor approval without a source.
 1. *Is Redux an allowed technology?* **Yes.** The mentor's email permits Redux Toolkit when global state is needed.
 2. *Is the current use justified?* **Open.** Spec §14 prefers local state / Context first and Redux "only after proven need". Auth and navigation are read across unrelated components (header, gates, screens), which supports it; `connectionCheck` is developer-only state that does not need to be global (see I-01).
 **Rule until reviewed:** Do not add new slices for state used by one screen. Do not remove Redux without a new decision.
-**Status:** Allowed (email). Architectural justification: Pending review (S-01).
+**Status:** Allowed (email). Architectural justification: Pending review (S-01). **Scope superseded by DEC-021** (2026-12-10): the `connectionCheck` slice was removed.
 
 ### DEC-005 · Magic-link authentication
 **Decision:** Supabase email magic link / OTP; new emails create an account. Redirect to `window.location.origin`.
@@ -110,15 +116,15 @@ Never record a mentor approval without a source.
 ### DEC-015 · Stable style and room codes
 **Proposal:** Persist stable codes (e.g. `japandi`) instead of display names; labels come from one shared module. Data meaning owned by D2, labels/visuals by D1.
 **Rationale:** Renaming a label must not break saved projects, filters or drafts; Explore and Studio currently disagree.
-**Status:** Proposed (S-03 → I-03).
+**Status:** Proposed (S-03 → I-03). **Superseded by DEC-022** (2026-12-10), which implements it.
 
 ### DEC-016 · Two-developer split
 **Decision:** D1 (MaxStatsITSolutions) owns design and frontend presentation; D2 (berkluciano) owns data and integration. Data contracts are separate from presentation; shared contracts change only by agreement. Details in `TEAM_WORKFLOW.md`. Replaces the three-person split of spec §16.2 for day-to-day ownership.
-**Status:** Team decision (2026-12-04).
+**Status:** Team decision (2026-12-04). Ownership of the remaining implementation: **superseded by DEC-023** (2026-12-10).
 
 ### DEC-017 · Merge strategy
 **Decision:** Every change reaches `main` through a reviewed PR, merged with a **merge commit** (no squash, no rebase), with green CI and one approval.
-**Status:** Team decision. Repository settings not yet applied (S-02).
+**Status:** Team decision. Settings applied by the admin (S-02); read back through the GitHub API on 2026-12-10: 1 approval, stale approvals dismissed, required `build`, up-to-date branches, conversation resolution, enforced for admins, no force pushes or deletions, merge commits only.
 
 ### DEC-018 · Repository-based context management
 **Decision:** Project context lives in the repo: `PROJECT_STATE.md` (verified state), `TASKS.md` (work), `DECISIONS.md` (this file), `handoffs/` (latest session context per developer). Session protocol in `CLAUDE.md`.
@@ -128,3 +134,53 @@ Never record a mentor approval without a source.
 ### DEC-019 · Environment files
 **Decision:** Only `.env.example` is tracked. `src/.env` (URL + publishable key, public by design) was removed in `1e7042a`; Git history is **not** rewritten for it. Rotate the key only if a non-public value is ever committed.
 **Status:** Team decision.
+
+### DEC-020 · Hash URLs synced with the navigation slice
+**Decision:** Every screen has a hash URL (`#/explore`, `#/studio`, `#/projects/<id>`, …). The Redux
+`navigation` slice stays the source of truth; `src/features/navigation/history.ts` mirrors it to the
+URL with the native History API and reads Back/Forward and deep links back into Redux. Supabase's
+`#access_token` / `#error` fragments are left for the auth client.
+**Rationale:** Back/Forward, reload and shareable links were missing (spec §4 trade-off of DEC-003).
+No routing library is added (React Router stays forbidden); hash URLs need no host rewrite rules.
+**Status:** Team decision under D1's final completion directive (2026-12-10). Pending mentor note (S-01).
+
+### DEC-021 · Redux scope
+**Decision:** Redux holds `navigation` and `auth` only. The `connectionCheck` slice is gone; the
+connection panel is a development-only component with local state (I-01). Everything else is local
+state or hooks.
+**Status:** Team decision (2026-12-10). Pending mentor review of the Redux use (S-01).
+
+### DEC-022 · Stable codes implemented
+**Decision:** `projects.room_type`, `interior_style` and `budget_range` store codes from
+`src/content/taxonomy.ts`: rooms `living-room`, `bedroom`, `kitchen`, `bathroom`, `home-office`,
+`dining-room`; directions `japandi`, `wabi-sabi`, `mid-century`, `scandinavian`, `industrial`,
+`mediterranean`; budgets `under-2k`, `2k-5k`, `5k-10k`, `over-10k` or null ("prefer not to say").
+Labels are derived; legacy labels in rows and drafts are mapped. `supabase/migrations/003_stable_codes.sql`
+converts saved labels, keeps unknown values untouched and adds `NOT VALID` check constraints.
+**Status:** Team decision under the final directive (2026-12-10). Migration **prepared and tested on
+local PostgreSQL only; not executed on Supabase** — needs explicit approval (I-09).
+
+### DEC-023 · Final completion ownership
+**Decision:** For the final delivery, D1 (MaxStatsITSolutions) took over all remaining implementation,
+including the open D2 tasks (auth, data, Storage, Explore and Studio logic, deployment preparation),
+working through a Claude Code session. The final directive also allowed one PR (#16) for all
+remaining tasks instead of one PR per task. D2's earlier merged work is kept; nothing done by D2 after
+2026-12-04 is claimed.
+**Status:** Team decision (D1, 2026-12-10). Branch protection still requires an independent approval.
+
+### DEC-024 · Studio save and drafts
+**Decision:** A draft gets one project id when it is created. The photo is uploaded to
+`<user_id>/<project_id>/<key>.<ext>` before the row is inserted; "already exists" on retry counts as
+uploaded, and a duplicate row id is resolved by reading the row, so retries never duplicate rows or
+photos. The form draft is kept in `localStorage` and the selected photo in IndexedDB on this device
+only, until the project is saved or the draft is discarded. Nothing is uploaded before the user
+confirms the photo on the review step.
+**Status:** Team decision (2026-12-10). Disclosed on the Privacy screen.
+
+### DEC-025 · 3D experience
+**Decision:** How it works shows an interactive cutaway model of the sample room built with the
+already-installed `three` and `@react-three/fiber` (no other 3D library). It loads in its own chunk
+only when the section nears the viewport and WebGL is available, renders on demand only, opens as
+the SVG drawing when motion is reduced, and falls back to the drawing on missing WebGL, load errors
+or context loss. The Vite size warning for this lazy chunk is accepted.
+**Status:** Team decision under the final directive (2026-12-10). Pending mentor note on 3D scope (S-01).

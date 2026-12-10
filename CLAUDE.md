@@ -12,8 +12,12 @@ Read only the spec sections your task needs; do not re-read the whole spec or re
 - Supabase: Postgres, Auth (magic link) and **private** Storage, via `@supabase/supabase-js`
 - Redux Toolkit for shared state (`navigation`, `auth`, …), local state/hooks otherwise
 
-Allowed exceptions: Three.js / React Three Fiber for 3D; an external AI image API
+Allowed exceptions: Three.js / React Three Fiber for 3D (used once: the lazy room model on
+How it works, kept out of the initial bundle, DEC-025); an external AI image API
 **only after mentor approval** and only behind a safe server-side proxy.
+
+URLs are hash routes kept in step with the `navigation` slice (DEC-020); stored room, style and
+budget values are the stable codes in `src/content/taxonomy.ts` (DEC-022).
 
 ## Never introduce
 
@@ -58,6 +62,8 @@ Allowed exceptions: Three.js / React Three Fiber for 3D; an external AI image AP
 - Work on a branch (`feature/…`, `fix/…`, `docs/…`, `chore/…`, or the cloud's `claude/…`), never on `main`.
 - One task per pull request into `main`; merge commits only, after green CI and one review.
 - D1 owns presentation, D2 owns data and integration; shared contracts change only by agreement.
+  Since 2026-12-10 D1 also holds the remaining D2 implementation work, and the final completion
+  pull request bundles several tasks in logical commits (DEC-023).
 - Report test results honestly. Never push to `main`, merge, change repo settings, delete branches
   or run database migrations without explicit approval.
 
@@ -67,11 +73,16 @@ Allowed exceptions: Three.js / React Three Fiber for 3D; an external AI image AP
 |---|---|
 | `src/screens/` | Whole screens (Home, Auth, Studio, Projects, …) |
 | `src/features/<name>/` | Feature logic: Redux slices, Supabase services, feature components |
+| `src/features/room3d/` | Lazy 3D room model (Three.js / R3F) and its drawing fallback |
+| `src/features/devtools/` | Supabase connection panel, development builds only |
 | `src/components/` | Shared UI (layout, drawing sheet, gallery, common states) |
-| `src/content/` | Editable content: styles, revisions/notes, room geometry |
+| `src/content/` | Editable content: styles, revisions/notes, room geometry, data codes (`taxonomy.ts`), concept images |
 | `src/theme/` | Design tokens and the MUI theme |
 | `src/motion/` | Animation engine, reduced-motion preference and toggle |
 | `supabase/migrations/` | SQL migrations (run in the Supabase SQL editor) |
+| `supabase/tests/local/` | Local PostgreSQL rehearsal of the policies and migration 003 (never a real project) |
+| `docs/FINAL_DELIVERY.md` | Final delivery: status, test evidence, deployment, demo script, manual actions |
+| `docs/DESIGN_SYSTEM.md` | Tokens, sheet language, components, motion, accessibility |
 | `docs/PROJECT_STATE.md` | Verified current state, blockers, priorities |
 | `docs/TASKS.md` | Task IDs, owners, status, acceptance criteria, shared-file dependencies |
 | `docs/DECISIONS.md` | Decisions and their approval status |
