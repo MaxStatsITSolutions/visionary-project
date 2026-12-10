@@ -1,94 +1,65 @@
 import { useFormikContext } from 'formik';
-import {
-  Box,
-  Card,
-  CardActionArea,
-  CardContent,
-  FormHelperText,
-  MenuItem,
-  TextField,
-  Typography,
-} from '@mui/material';
-import { budgetRanges, interiorStyles } from '../constants';
+import { Box, TextField } from '@mui/material';
+import { BUDGET_RANGES } from '../../../content/taxonomy';
+import { interiorStyles } from '../../../content/styles';
+import { InteriorImage } from '../../../components/common/InteriorImage';
+import { colors } from '../../../theme/tokens';
+import { NOTES_MAX } from '../constants';
 import type { StudioFormValues } from '../types';
+import { ChoiceTiles } from './ChoiceTiles';
 
+/** S-02: the direction (one of the six styles), an optional budget and notes. */
 export function StyleStep() {
-  const { values, errors, touched, handleChange, handleBlur, setFieldValue } =
-    useFormikContext<StudioFormValues>();
+  const { values, errors, touched, handleChange, handleBlur, setFieldValue, setFieldTouched } = useFormikContext<StudioFormValues>();
+  const notesError = touched.notes && errors.notes;
 
   return (
-    <Box sx={{ display: 'grid', gap: 3 }}>
-      <Box>
-        <Typography variant="h6" component="h2" gutterBottom>
-          Choose a style
-        </Typography>
-        <Box
-          sx={{
-            display: 'grid',
-            gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' },
-            gap: 2,
-          }}
-        >
-          {interiorStyles.map((style) => {
-            const selected = values.interiorStyle === style.name;
-            return (
-              <Card
-                key={style.name}
-                variant="outlined"
-                sx={{
-                  borderWidth: 2,
-                  borderColor: selected ? 'primary.main' : 'divider',
-                }}
-              >
-                <CardActionArea
-                  aria-pressed={selected}
-                  onClick={() => setFieldValue('interiorStyle', style.name)}
-                  sx={{ minHeight: 44 }}
-                >
-                  <CardContent>
-                    <Typography variant="subtitle1" component="h3">
-                      {style.name}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                      {style.description}
-                    </Typography>
-                  </CardContent>
-                </CardActionArea>
-              </Card>
-            );
-          })}
-        </Box>
-        {touched.interiorStyle && errors.interiorStyle && (
-          <FormHelperText error>{errors.interiorStyle}</FormHelperText>
-        )}
-      </Box>
-
-      <TextField
-        select
+    <Box sx={{ display: 'grid', gap: 5 }}>
+      <ChoiceTiles
+        name="interiorStyle"
+        legend="Interior direction"
+        value={values.interiorStyle}
+        onChange={(value) => void setFieldValue('interiorStyle', value)}
+        onBlur={() => void setFieldTouched('interiorStyle', true, false)}
+        error={touched.interiorStyle && errors.interiorStyle}
+        choices={interiorStyles.map((style) => ({
+          value: style.id,
+          label: style.name,
+          hint: style.descriptor,
+          media: (
+            <Box sx={{ mb: 0.5 }}>
+              <Box sx={{ aspectRatio: '4 / 3', overflow: 'hidden', bgcolor: colors.limestone }}>
+                {style.image && <InteriorImage name={style.image} alt="" sizes="(min-width: 900px) 260px, 45vw" />}
+              </Box>
+              <Box aria-hidden sx={{ display: 'flex', height: 6 }}>
+                {style.swatches.map((swatch) => (
+                  <Box key={swatch} sx={{ flex: 1, bgcolor: swatch }} />
+                ))}
+              </Box>
+            </Box>
+          ),
+        }))}
+      />
+      <ChoiceTiles
         name="budgetRange"
-        label="Budget (optional)"
-        fullWidth
+        legend="Budget (optional)"
+        columns={{ xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(5, minmax(0, 1fr))' }}
         value={values.budgetRange}
-        onChange={handleChange}
-        onBlur={handleBlur}
-      >
-        <MenuItem value="">I would rather not say</MenuItem>
-        {budgetRanges.map((range) => (
-          <MenuItem key={range} value={range}>
-            {range}
-          </MenuItem>
-        ))}
-      </TextField>
-
+        onChange={(value) => void setFieldValue('budgetRange', value)}
+        error={touched.budgetRange && errors.budgetRange}
+        choices={[...BUDGET_RANGES.map((b) => ({ value: b.code as string, label: b.label })), { value: '', label: 'Prefer not to say' }]}
+      />
       <TextField
         name="notes"
         label="Notes (optional)"
-        fullWidth
+        placeholder="What should stay, what bothers you, how the room is used…"
         multiline
-        minRows={3}
+        minRows={4}
         value={values.notes}
         onChange={handleChange}
         onBlur={handleBlur}
+        error={Boolean(notesError)}
+        helperText={notesError || `${values.notes.length} / ${NOTES_MAX} characters`}
       />
     </Box>
   );

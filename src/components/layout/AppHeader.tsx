@@ -4,6 +4,7 @@ import type { Navigate, NavigableScreen, Screen } from '../../types/navigation';
 import { colors, fonts, layout, motion, width } from '../../theme/tokens';
 import { MotionToggle } from '../../motion/MotionToggle';
 import { useAppSelector } from '../../store/hooks';
+import { prefetchScreen } from '../../screens/loaders';
 
 const NAV: { screen: NavigableScreen; label: string }[] = [
   { screen: 'explore', label: 'Explore' },
@@ -39,10 +40,11 @@ export function Wordmark({ onClick, tone = 'dark' }: { onClick?: () => void; ton
 }
 
 export function AppHeader({ current, onNavigate }: AppHeaderProps) {
-  // Signed-in visitors also get their project register; "Sign in" becomes "Account".
+  // Signed-in visitors also get their project register; "Sign in" becomes "Account" (Profile).
   const signedIn = useAppSelector((state) => state.auth.status === 'signedIn');
   const nav = signedIn ? [...NAV, { screen: 'projects' as const, label: 'My projects' }] : NAV;
-  const accountLabel = signedIn ? 'Account' : 'Sign in';
+  const account = signedIn ? { screen: 'profile' as const, label: 'Account' } : { screen: 'auth' as const, label: 'Sign in' };
+  const projectOpen = current === 'project-details';
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -91,13 +93,15 @@ export function AppHeader({ current, onNavigate }: AppHeaderProps) {
         <Box component="nav" aria-label="Primary" sx={{ display: { xs: 'none', md: 'block' } }}>
           <Box component="ul" sx={{ display: 'flex', justifyContent: 'center', gap: 0.5, listStyle: 'none', m: 0, p: 0 }}>
             {nav.map((item) => {
-              const active = current === item.screen;
+              const active = current === item.screen || (item.screen === 'projects' && projectOpen);
               return (
                 <li key={item.screen}>
                   <Button
                     variant="text"
                     color="inherit"
                     onClick={() => go(item.screen)}
+                    onPointerEnter={() => prefetchScreen(item.screen)}
+                    onFocus={() => prefetchScreen(item.screen)}
                     aria-current={active ? 'page' : undefined}
                     sx={{
                       position: 'relative',
@@ -126,10 +130,23 @@ export function AppHeader({ current, onNavigate }: AppHeaderProps) {
 
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 1 }}>
           <MotionToggle sx={{ display: { xs: 'none', md: 'inline-flex' } }} />
-          <Button variant="text" color="inherit" onClick={() => go('auth')} sx={{ display: { xs: 'none', md: 'inline-flex' } }}>
-            {accountLabel}
+          <Button
+            variant="text"
+            color="inherit"
+            onClick={() => go(account.screen)}
+            onPointerEnter={() => prefetchScreen(account.screen)}
+            aria-current={current === account.screen ? 'page' : undefined}
+            sx={{ display: { xs: 'none', md: 'inline-flex' } }}
+          >
+            {account.label}
           </Button>
-          <Button variant="contained" color="primary" onClick={() => go('studio')} sx={{ display: { xs: 'none', sm: 'inline-flex' } }}>
+          <Button
+            variant="contained"
+            color="primary"
+            onClick={() => go('studio')}
+            onPointerEnter={() => prefetchScreen('studio')}
+            sx={{ display: { xs: 'none', sm: 'inline-flex' } }}
+          >
             <Box component="span" sx={{ display: { xs: 'inline', md: 'none', lg: 'inline' } }}>
               Start a project
             </Box>
@@ -167,12 +184,20 @@ export function AppHeader({ current, onNavigate }: AppHeaderProps) {
           </IconButton>
         </Box>
         <Box component="nav" aria-label="Mobile" sx={{ px: `${layout.gutter.xs}px`, pt: 6, pb: 4, display: 'grid', gap: 1 }}>
-          {[...nav, { screen: 'auth' as const, label: accountLabel }].map((item, i) => (
+          {[...nav, account].map((item, i) => (
             <ButtonBase
               key={item.screen}
               onClick={() => go(item.screen)}
               aria-current={current === item.screen ? 'page' : undefined}
-              sx={{ justifyContent: 'flex-start', gap: 2, py: 1, borderBottom: `1px solid ${colors.line}` }}
+              sx={{
+                justifyContent: 'flex-start',
+                gap: 2,
+                py: 1,
+                minHeight: 56,
+                borderBottom: `1px solid ${colors.line}`,
+                color: current === item.screen ? colors.copperDeep : colors.ink,
+                animation: open ? `vz-fade 600ms var(--ease) ${120 + i * 60}ms both` : 'none',
+              }}
             >
               <Typography variant="overline" color="text.secondary" sx={{ width: 28 }}>
                 0{i + 1}
@@ -185,7 +210,12 @@ export function AppHeader({ current, onNavigate }: AppHeaderProps) {
           <Button variant="contained" size="large" onClick={() => go('studio')} sx={{ mt: 4 }}>
             Start a project
           </Button>
-          <MotionToggle sx={{ justifySelf: 'start' }} />
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 1, mt: 1 }}>
+            <MotionToggle />
+            <Button variant="text" color="inherit" size="small" onClick={() => go('privacy')}>
+              Privacy
+            </Button>
+          </Box>
         </Box>
       </Drawer>
     </Box>

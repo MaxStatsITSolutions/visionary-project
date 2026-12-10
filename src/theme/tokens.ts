@@ -9,8 +9,8 @@ export const colors = {
   copper: '#B87957',
   white: '#FFFFFF',
   // Derived tones (not in the spec table, built from it for contrast/states).
-  inkSoft: '#4A4F4B', // secondary text, 8.1:1 on canvas
-  copperDeep: '#8E5A3E', // copper text/hover, 4.9:1 on canvas
+  inkSoft: '#4A4F4B', // secondary text, 7.4:1 on canvas
+  copperDeep: '#8E5A3E', // copper text/hover, 5.1:1 on canvas
   line: 'rgba(25, 27, 26, 0.14)',
 } as const;
 

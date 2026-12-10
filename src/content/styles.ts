@@ -1,9 +1,17 @@
+/**
+ * The six interior directions. `id` is the stable code stored in
+ * `projects.interior_style` (DEC-015); `name` is only a display label and
+ * may be renamed without touching saved projects.
+ */
+export const STYLE_CODES = ['japandi', 'wabi-sabi', 'mid-century', 'scandinavian', 'industrial', 'mediterranean'] as const;
+export type StyleCode = (typeof STYLE_CODES)[number];
+
 export type InteriorStyle = {
-  id: string;
+  id: StyleCode;
   name: string;
   descriptor: string;
   materials: string[];
-  /** Wall, floor, upholstery, accent — used for swatches. */
+  /** Wall, floor, upholstery, accent — used for swatches and drawn studies. */
   swatches: [string, string, string, string];
   /** Basename in /public/media/interiors (`<image>-800.webp`, `<image>-1600.webp`). */
   image?: string;
@@ -64,3 +72,5 @@ export const interiorStyles: InteriorStyle[] = [
 ];
 
 export const stylesWithImages = interiorStyles.filter((s): s is InteriorStyle & { image: string } => Boolean(s.image));
+
+export const styleById = (code: StyleCode): InteriorStyle => interiorStyles.find((s) => s.id === code)!;

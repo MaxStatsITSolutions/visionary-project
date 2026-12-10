@@ -1,8 +1,6 @@
-import type { Screen } from '../features/navigation/navigationSlice';
+import type { NavigableScreen, NavigationIntent, Screen } from '../features/navigation/navigationSlice';
 
-export type { Screen };
+export type { NavigableScreen, NavigationIntent, Screen };
 
-/** Screens reachable via `navigateTo` (project details uses `openProject`). */
-export type NavigableScreen = Exclude<Screen, 'project-details'>;
-
-export type Navigate = (screen: NavigableScreen) => void;
+/** Go to a screen; `intent` optionally prefills it (see NavigationIntent). */
+export type Navigate = (screen: NavigableScreen, intent?: NavigationIntent) => void;

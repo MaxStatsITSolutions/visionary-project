@@ -34,30 +34,47 @@ on a development project first.
 |---|---|
 | `001_projects.sql` | `public.projects` table, index, `updated_at` trigger, RLS on, four "own rows only" policies |
 | `002_storage.sql` | private `room-uploads` bucket (10 MB, JPEG/PNG/WebP), upload/read/delete policies limited to the user's own folder |
+| `003_stable_codes.sql` | converts room, direction and budget **labels** saved by older versions into stable **codes** (DEC-022) and adds `NOT VALID` check constraints |
 
 `001` is a first-time migration: running it twice fails because the table already exists.
-`002` is safe to run again.
+`002` and `003` are safe to run again.
+
+**Running 003** (needs approval; development project first, then production):
+
+1. Run the commented **pre-check** `SELECT` at the top of the file on its own and keep the result:
+   rows whose values will not be converted. Expected on a project used only through the app: none.
+2. Run the file. It converts known labels in one transaction, leaves `updated_at` unchanged, never
+   deletes a row or guesses an unknown value, and adds the constraints as `NOT VALID`.
+3. If the pre-check was empty, run the three `VALIDATE CONSTRAINT` statements at the end of the file.
+   Otherwise the owners of those rows pick a known value in the app's edit dialog first.
+4. Repeat the two-account check (§5).
+
+The app reads labels and codes, so it works before and after 003. A policy-level rehearsal on plain
+PostgreSQL is in `supabase/tests/local/` (not a substitute for §5).
 
 ## 3. Auth (magic link)
 
 Supabase Dashboard → Authentication → URL Configuration:
 
 - **Site URL**: the production URL once the site is hosted
-- **Redirect URLs**: add `http://localhost:5173` for local development, and the production URL
+- **Redirect URLs**: `http://localhost:5173` (dev), `http://localhost:4173` (`npm run preview`)
+  and the production URL — including its path if the site is served from a sub-path
 
-The sign-in email links back to the page it was requested from (`window.location.origin`),
-so that address must be in the list.
+The sign-in email links back to the address the request came from (`origin` + path), so that
+address must be in the list. Supabase's built-in email sender allows only a few emails per hour;
+configure SMTP or sign in ahead of a demo.
 
-## 4. Check the connection
+## 4. Check the connection (development only)
 
-Open the site, go to **Sign in**. Under the form, **Connection check → Run connection check**
-sends real requests and shows what Supabase answered.
+Run `npm run dev`, open **Sign in**. Under the form, **Connection check → Run connection check**
+sends real requests and shows what Supabase answered. The panel exists only in development builds;
+it is not part of `npm run build` output, so visitors never see hosts, emails or schema hints.
 
 ## 5. Two-account RLS check (required, §11.3)
 
 Do this after every change to tables, policies or data access. You need two users,
 **A** and **B** (two different emails; sign in once with each so they exist under
-Authentication → Users). The "My projects" screen comes with PR #9.
+Authentication → Users).
 
 **In the app**
 
@@ -75,9 +92,16 @@ select * from public.projects where id = '<A_PROJECT_ID>';
 update public.projects set title = 'hacked' where id = '<A_PROJECT_ID>' returning id;
 delete from public.projects where id = '<A_PROJECT_ID>' returning id;
 select name from storage.objects where bucket_id = 'room-uploads' and name like '<A_USER_ID>/%';
+
+-- Each of these must fail with "new row violates row-level security policy".
+insert into public.projects (user_id, title, room_type, interior_style)
+values ('<A_USER_ID>', 'not mine', 'kitchen', 'japandi');
+insert into storage.objects (bucket_id, name)
+values ('room-uploads', '<A_USER_ID>/<A_PROJECT_ID>/not-mine.jpg');
 ```
 
-- [ ] All four return nothing. Then check in Table Editor that A's project still has its original title.
+- [ ] The first four return nothing and the two inserts are refused. Then check in Table Editor
+  that A's project still has its original title and A's photo is still in Storage.
 
 **Signed out** (role selector: **anon**):
 
@@ -103,3 +127,5 @@ A hidden button is not protection: every check above must be refused by the data
 | "Too many emails were sent" | Supabase's email rate limit; wait a few minutes |
 | Saving a project says "permission" | Signed out or session expired, or migration `001` policies missing |
 | Photo upload fails | Migration `002` not run, file over 10 MB, or not JPEG/PNG/WebP |
+| "Check constraint" error when saving | Migration `003` is applied but an old browser tab still sends labels; reload the page |
+| Sign-in link says it expired | Links are single-use and short-lived; request a new one (60 s cooldown) |
