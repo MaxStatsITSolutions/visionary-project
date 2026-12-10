@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { allowedPhotoTypes, maxPhotoSize } from './constants';
 import { clearPhotoDraft, loadPhotoDraft, savePhotoDraft } from './photoDraft';
 import type { PhotoSelection } from './types';
+import { uuid } from '../../lib/uuid';
 
 const MIN_SIDE = 480; // smaller photos are too small to plan a room from
 
@@ -94,7 +95,7 @@ export function usePhotoSelection() {
           setPhotoError(`This photo is ${size.width} × ${size.height} px. Use one at least ${MIN_SIDE} px on its shorter side.`);
           return;
         }
-        const key = crypto.randomUUID();
+        const key = uuid();
         show(file, key, size);
         setRestored(false);
         setPhotoConfirmed(false); // a new photo needs a new confirmation

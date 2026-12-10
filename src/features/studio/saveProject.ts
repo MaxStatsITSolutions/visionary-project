@@ -96,7 +96,9 @@ export async function saveStudioProject({ projectId, userId, values, photo, onPh
     if (insertError) {
       if (insertError.code === '23505') {
         // Already saved by an earlier attempt whose answer never arrived?
-        const { data } = await supabase.from('projects').select('id').eq('id', projectId).maybeSingle();
+        const { data, error: checkError } = await supabase.from('projects').select('id').eq('id', projectId).maybeSingle();
+        // If the check itself fails, keep the same id so the next retry cannot create a second row.
+        if (checkError) throw new Error(friendlyMessage(checkError));
         if (data) return { id: projectId };
         throw new ProjectIdConflict();
       }

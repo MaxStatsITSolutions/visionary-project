@@ -1,10 +1,11 @@
 import { toBudgetCode, toRoomCode, toStyleCode } from '../../content/taxonomy';
 import { initialValues, steps } from './constants';
 import type { StudioDraft, StudioFormValues } from './types';
+import { uuid } from '../../lib/uuid';
 
 const DRAFT_KEY = 'visionary:studio-draft-v2';
 
-export const newProjectId = () => crypto.randomUUID();
+export const newProjectId = () => uuid();
 
 /**
  * Older drafts stored display labels ("Living room", "Japandi"); they are
