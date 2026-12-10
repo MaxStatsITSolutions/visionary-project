@@ -181,6 +181,7 @@ any Supabase project** (no access and no approval in this session).
 | **Browser — before/after slider** | Mouse drag, keyboard (arrows, Home/End), touch tap and touch drag | All work |
 | **Browser — 3D** | WebGL (SwiftShader), WebGL disabled, context loss, reduced motion, touch swipe, idle rendering, chunk loading | Chunk loads only near the section; 0 draw calls when still; fallbacks show the drawing with a note |
 | **Static** | `npm ci`, `npm run lint` (0 warnings), `tsc -b`, `npm run build`; production bundle searched for the dev panel and secrets; `.gitignore` covers `.env*` except `.env.example` | Pass |
+| **Static — colour contrast** (WCAG formula on the theme tokens) | Text colours against their backgrounds; every use of plain `copper` as text | `ink` 15.4 : 1, `inkSoft` 7.4, `copperDeep` 5.1 on `canvas`; `copper` text only on `ink` (4.9). Not measured: the large heading over the dark transformation image (depends on the photo) |
 | **Not tested** | Real email delivery; real Supabase; Safari, Firefox and real phones; screen readers (NVDA, VoiceOver); Lighthouse (not installed, and no dependency may be added) | — |
 
 ## 10. Security verification

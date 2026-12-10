@@ -91,7 +91,9 @@ has a reduced-motion end state.
 - Images have alt text; decorative drawings are `aria-hidden`; drawings that carry meaning have
   `role="img"` and a label (the 3D model's label describes its current state).
 - Dialogs trap and return focus (MUI); full screen on phones.
-- Colour: text contrast ≥ 4.5 : 1 (`inkSoft`, `copperDeep` exist for this).
+- Colour: text contrast ≥ 4.5 : 1 (`inkSoft`, `copperDeep` exist for this). Measured (WCAG formula) on
+  `canvas`: `ink` 15.4, `inkSoft` 7.4, `copperDeep` 5.1. Plain `copper` (3.2 on `canvas`) is for text on
+  `ink` (4.9) or large display text only.
 
 ## 6. Writing
 
