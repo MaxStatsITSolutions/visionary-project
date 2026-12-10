@@ -1,29 +1,43 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Typography } from '@mui/material';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { Alert, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Typography } from '@mui/material';
 import type { Navigate } from '../types/navigation';
-import { colors, fonts, layout } from '../theme/tokens';
-import { deleteProject, getProject, type Project } from '../features/projects/projectsService';
+import { colors, fonts } from '../theme/tokens';
+import { deleteProject, getProject, noteDeleted, type Project } from '../features/projects/projectsService';
 import { ProjectsGate } from '../features/projects/components/ProjectsGate';
 import { ProjectPhoto } from '../features/projects/components/ProjectPhoto';
 import { EditProjectDialog } from '../features/projects/components/EditProjectDialog';
 import { formatDate } from '../features/projects/format';
+import { budgetLabel, roomLabel, styleLabel, toStyleCode } from '../content/taxonomy';
+import { styleById } from '../content/styles';
+import { InteriorImage } from '../components/common/InteriorImage';
 import { EmptyState, ErrorState, LoadingState } from '../components/common/StateViews';
+import { SheetHeader } from '../components/layout/SheetHeader';
+import { Section } from '../components/layout/Section';
+import { gridSx } from '../components/layout/grid';
 
-type LoadState =
-  | { status: 'loading' }
-  | { status: 'error'; message: string }
-  | { status: 'missing' }
-  | { status: 'ready'; project: Project };
+type LoadState = { status: 'loading' } | { status: 'error'; message: string } | { status: 'missing' } | { status: 'ready'; project: Project };
 
 const cell = {
   px: 1.5,
   py: 1.1,
   borderBottom: `1px solid ${colors.ink}`,
   fontFamily: fonts.mono,
-  fontSize: '0.74rem',
-  letterSpacing: '0.05em',
+  fontSize: '0.76rem',
+  letterSpacing: '0.04em',
   lineHeight: 1.45,
 } as const;
+
+function BackLink({ onNavigate }: { onNavigate: Navigate }) {
+  return (
+    <Button variant="text" color="inherit" onClick={() => onNavigate('projects')} sx={{ px: 0 }}>
+      ← My projects
+    </Button>
+  );
+}
+
+function Header({ title, onNavigate }: { title: string[]; onNavigate: Navigate }) {
+  return <SheetHeader sheet="P-100" label="Project sheet" note="Private to your account" title={title} actions={<BackLink onNavigate={onNavigate} />} />;
+}
 
 function Details({ projectId, onNavigate }: { projectId: string; onNavigate: Navigate }) {
   const [state, setState] = useState<LoadState>({ status: 'loading' });
@@ -49,27 +63,36 @@ function Details({ projectId, onNavigate }: { projectId: string; onNavigate: Nav
     setAttempt((n) => n + 1);
   }, []);
 
-  if (state.status === 'loading') return <LoadingState label="Loading project" />;
-  if (state.status === 'error') return <ErrorState title="This project did not load" description={state.message} onRetry={retry} />;
-  if (state.status === 'missing') {
+  if (state.status !== 'ready') {
     return (
-      <EmptyState
-        title="Project not found"
-        description="It may have been deleted, or it belongs to another account."
-        action={
-          <Button variant="outlined" color="inherit" onClick={() => onNavigate('projects')}>
-            Back to my projects
-          </Button>
-        }
-      />
+      <>
+        <Header title={['Project sheet']} onNavigate={onNavigate} />
+        <Section sx={{ py: { xs: 5, md: 8 } }}>
+          {state.status === 'loading' && <LoadingState label="Loading the project" />}
+          {state.status === 'error' && <ErrorState title="This project did not load" description={state.message} onRetry={retry} />}
+          {state.status === 'missing' && (
+            <EmptyState
+              title="Project not found"
+              description="It may have been deleted, or it belongs to another account."
+              action={
+                <Button variant="outlined" onClick={() => onNavigate('projects')}>
+                  Back to my projects
+                </Button>
+              }
+            />
+          )}
+        </Section>
+      </>
     );
   }
 
   const { project } = state;
+  const styleCode = toStyleCode(project.interior_style);
+  const reference = styleCode ? styleById(styleCode) : null;
   const rows: [string, string][] = [
-    ['Room', project.room_type],
-    ['Direction', project.interior_style],
-    ['Budget', project.budget_range ?? 'Not specified'],
+    ['Room', roomLabel(project.room_type)],
+    ['Direction', styleLabel(project.interior_style)],
+    ['Budget', budgetLabel(project.budget_range)],
     ['Photo', project.photo_path ? 'Private upload' : 'No photo'],
     ['Created', formatDate(project.created_at)],
     ['Updated', formatDate(project.updated_at)],
@@ -80,57 +103,89 @@ function Details({ projectId, onNavigate }: { projectId: string; onNavigate: Nav
     setDeleteError(null);
     try {
       await deleteProject(project);
+      noteDeleted(project.title);
       onNavigate('projects');
     } catch (err) {
-      setDeleteError(err instanceof Error ? err.message : 'We could not delete this project.');
+      setDeleteError(err instanceof Error ? err.message : 'We could not delete this project. Please try again.');
       setDeleting(false);
+      // Show what is actually stored now (e.g. the photo may already be gone).
+      getProject(project.id)
+        .then((fresh) => fresh && setState({ status: 'ready', project: fresh }))
+        .catch(() => undefined);
     }
   };
 
   return (
-    <Box sx={{ display: 'grid', gap: 4, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 7fr) minmax(0, 5fr)' }, alignItems: 'start' }}>
-      <ProjectPhoto path={project.photo_path} alt={`Photo of ${project.title}`} eager />
+    <>
+      <Header title={[project.title]} onNavigate={onNavigate} />
+      <Section sx={{ py: { xs: 5, md: 8 } }}>
+        <Box sx={{ ...gridSx, rowGap: 5, alignItems: 'start' }}>
+          <Box sx={{ gridColumn: { xs: '1 / -1', md: '1 / span 7' }, minWidth: 0 }}>
+            <ProjectPhoto path={project.photo_path} alt={`Your photo of the room for ${project.title}`} room={project.room_type} style={project.interior_style} eager />
+            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1 }}>
+              {project.photo_path
+                ? 'Private photo. It is shown through a link that expires after 10 minutes.'
+                : 'No photo was added. The drawing is a generic study of the room type and direction.'}
+            </Typography>
+          </Box>
 
-      <Box sx={{ display: 'grid', gap: 3, minWidth: 0 }}>
-        <Typography variant="h2" component="h1" sx={{ m: 0, overflowWrap: 'anywhere' }}>
-          {project.title}
-        </Typography>
+          <Box sx={{ gridColumn: { xs: '1 / -1', md: '8 / -1' }, display: 'grid', gap: 3, minWidth: 0 }}>
+            {savedNotice && (
+              <Alert severity="success" role="status" onClose={() => setSavedNotice(false)}>
+                Changes saved.
+              </Alert>
+            )}
 
-        {savedNotice && (
-          <Alert severity="success" role="status" onClose={() => setSavedNotice(false)}>
-            Changes saved.
-          </Alert>
-        )}
-
-        <Box component="dl" sx={{ m: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', border: `1px solid ${colors.ink}`, bgcolor: colors.canvas }}>
-          {rows.map(([k, v], i) => (
-            <Box key={k} sx={{ display: 'contents' }}>
-              <Box component="dt" sx={{ ...cell, textTransform: 'uppercase', opacity: 0.6, borderRight: `1px solid ${colors.ink}`, ...(i === rows.length - 1 && { borderBottom: 0 }) }}>
-                {k}
-              </Box>
-              <Box component="dd" sx={{ ...cell, m: 0, ...(i === rows.length - 1 && { borderBottom: 0 }) }}>
-                {v}
-              </Box>
+            <Box component="dl" sx={{ m: 0, display: 'grid', gridTemplateColumns: 'auto 1fr', border: `1px solid ${colors.ink}`, bgcolor: colors.white }}>
+              {rows.map(([k, v], i) => (
+                <Box key={k} sx={{ display: 'contents' }}>
+                  <Box component="dt" sx={{ ...cell, textTransform: 'uppercase', color: colors.inkSoft, borderRight: `1px solid ${colors.ink}`, ...(i === rows.length - 1 && { borderBottom: 0 }) }}>
+                    {k}
+                  </Box>
+                  <Box component="dd" sx={{ ...cell, m: 0, overflowWrap: 'anywhere', ...(i === rows.length - 1 && { borderBottom: 0 }) }}>
+                    {v}
+                  </Box>
+                </Box>
+              ))}
             </Box>
-          ))}
-        </Box>
 
-        <Box>
-          <Typography variant="overline" color="text.secondary">
-            Notes
-          </Typography>
-          <Typography sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{project.notes || 'No notes yet.'}</Typography>
-        </Box>
+            <Box>
+              <Typography variant="overline" component="h2" color="text.secondary" sx={{ m: 0 }}>
+                Notes
+              </Typography>
+              <Typography sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{project.notes || 'No notes yet.'}</Typography>
+            </Box>
 
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-          <Button variant="contained" onClick={() => setEditing(true)}>
-            Edit
-          </Button>
-          <Button variant="outlined" color="error" onClick={() => setConfirmDelete(true)}>
-            Delete
-          </Button>
+            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+              <Button variant="contained" onClick={() => setEditing(true)}>
+                Edit project
+              </Button>
+              <Button variant="outlined" color="error" onClick={() => setConfirmDelete(true)}>
+                Delete…
+              </Button>
+            </Box>
+
+            {reference?.image && (
+              <Box component="figure" sx={{ m: 0, mt: 2, pt: 2, borderTop: `1px solid ${colors.line}`, display: 'grid', gridTemplateColumns: '120px 1fr', gap: 2, alignItems: 'start' }}>
+                <Box sx={{ aspectRatio: '3 / 2', overflow: 'hidden' }}>
+                  <InteriorImage name={reference.image} alt="" sizes="120px" />
+                </Box>
+                <Box component="figcaption">
+                  <Typography variant="overline" component="p" color="text.secondary" sx={{ m: 0 }}>
+                    Reference concept · demonstration
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    A pre-made {reference.name} concept for orientation, not generated from your photo.
+                  </Typography>
+                  <Button size="small" variant="text" color="inherit" sx={{ px: 0, mt: 0.5 }} onClick={() => onNavigate('explore', { style: reference.id })}>
+                    Explore {reference.name} →
+                  </Button>
+                </Box>
+              </Box>
+            )}
+          </Box>
         </Box>
-      </Box>
+      </Section>
 
       <EditProjectDialog
         key={project.updated_at}
@@ -144,11 +199,11 @@ function Details({ projectId, onNavigate }: { projectId: string; onNavigate: Nav
         }}
       />
 
-      <Dialog open={confirmDelete} onClose={() => !deleting && setConfirmDelete(false)} aria-labelledby="delete-title">
+      <Dialog open={confirmDelete} onClose={() => !deleting && setConfirmDelete(false)} aria-labelledby="delete-title" aria-describedby="delete-text">
         <DialogTitle id="delete-title">Delete “{project.title}”?</DialogTitle>
         <DialogContent>
-          <DialogContentText>
-            The project{project.photo_path ? ' and its photo' : ''} will be removed permanently. This cannot be undone.
+          <DialogContentText id="delete-text">
+            The project{project.photo_path ? ' and its private photo' : ''} will be removed permanently. This cannot be undone.
           </DialogContentText>
           {deleteError && (
             <Alert severity="error" role="alert" sx={{ mt: 2 }}>
@@ -157,34 +212,35 @@ function Details({ projectId, onNavigate }: { projectId: string; onNavigate: Nav
           )}
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 3 }}>
-          <Button onClick={() => setConfirmDelete(false)} disabled={deleting}>
+          <Button onClick={() => setConfirmDelete(false)} disabled={deleting} color="inherit" autoFocus>
             Keep it
           </Button>
-          <Button variant="contained" color="error" onClick={handleDelete} disabled={deleting}>
+          <Button
+            variant="contained"
+            color="error"
+            onClick={handleDelete}
+            disabled={deleting}
+            startIcon={deleting ? <CircularProgress size={16} color="inherit" aria-hidden /> : undefined}
+          >
             {deleting ? 'Deleting…' : 'Delete project'}
           </Button>
         </DialogActions>
       </Dialog>
-    </Box>
+    </>
   );
 }
 
 /** One project sheet: photo, details, edit and delete. */
 export function ProjectDetailsScreen({ projectId, onNavigate }: { projectId: string | null; onNavigate: Navigate }) {
+  const gate = (children: ReactNode) => (
+    <>
+      <Header title={['Project sheet']} onNavigate={onNavigate} />
+      <Section sx={{ py: { xs: 5, md: 8 } }}>{children}</Section>
+    </>
+  );
   return (
-    <Box sx={{ maxWidth: layout.maxWidth, mx: 'auto', px: { xs: `${layout.gutter.xs}px`, sm: `${layout.gutter.sm}px`, md: `${layout.gutter.md}px` }, display: 'grid', gap: 3 }}>
-      <Box sx={{ borderBottom: `1px solid ${colors.ink}`, pb: 1.5 }}>
-        <Button variant="text" color="inherit" onClick={() => onNavigate('projects')} sx={{ px: 0 }}>
-          ← My projects
-        </Button>
-      </Box>
-      <ProjectsGate onNavigate={onNavigate}>
-        {projectId ? (
-          <Details key={projectId} projectId={projectId} onNavigate={onNavigate} />
-        ) : (
-          <EmptyState title="No project selected" description="Open a project from your list." />
-        )}
-      </ProjectsGate>
-    </Box>
+    <ProjectsGate onNavigate={onNavigate} wrap={gate}>
+      {projectId ? <Details key={projectId} projectId={projectId} onNavigate={onNavigate} /> : gate(<EmptyState title="No project selected" description="Open a project from your list." />)}
+    </ProjectsGate>
   );
 }
