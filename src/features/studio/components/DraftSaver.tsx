@@ -3,13 +3,14 @@ import { useFormikContext } from 'formik';
 import { saveDraft } from '../draft';
 import type { StudioFormValues } from '../types';
 
-// Невидим компонент: при всяка промяна запазва черновата.
-export function DraftSaver({ activeStep }: { activeStep: number }) {
+/** Invisible: keeps the draft in localStorage as the form changes. */
+export function DraftSaver({ activeStep, projectId }: { activeStep: number; projectId: string }) {
   const { values } = useFormikContext<StudioFormValues>();
 
   useEffect(() => {
-    saveDraft({ values, activeStep });
-  }, [values, activeStep]);
+    const id = window.setTimeout(() => saveDraft({ values, activeStep, projectId }), 250);
+    return () => window.clearTimeout(id);
+  }, [values, activeStep, projectId]);
 
   return null;
 }
