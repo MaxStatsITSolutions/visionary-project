@@ -24,7 +24,7 @@ Supabase access is `BLOCKED` or `TODO` below.
 | S-04 | Decide on stale merged branches | D1 + D2 | P3 | TODO | — | — |
 | S-05 | Confirm Privacy facts (controller, region, host, fonts, retention) | Owner | P1 | TODO | — | — |
 | I-01 | Remove or restrict the public connection check | D1 (from D2) | P1 | REVIEW | — | #16 |
-| I-02 | Two-account RLS check (database + Storage) on real Supabase | D1 (from D2) | P1 | BLOCKED | dev project access | — |
+| I-02 | Two-account RLS check (database + Storage) on real Supabase | D1 (from D2) | P1 | IN PROGRESS | app run against dev project | — |
 | I-03 | Store stable codes instead of display names | D1 (from D2) | P1 | REVIEW | S-03 | #16 |
 | I-04 | Review and land the Explore `&` placeholder fix | D1 (from D2) | P1 | REVIEW | — | #16 |
 | I-05 | Unify the Explore catalog with the shared style data | D1 (from D2) | P2 | REVIEW | S-03, I-04 | #16 |
@@ -116,8 +116,9 @@ Owner D1 (from D2) · P1 · REVIEW · #16
 - [x] Not in the production bundle (searched `dist/`; browser check on the production build).
 
 ### I-02 · Two-account RLS check on real Supabase
-Owner D1 (from D2) · P1 · BLOCKED (no Supabase access in the final session)
+Owner D1 (from D2) · P1 · IN PROGRESS
 - [x] Policy-level check on local PostgreSQL 16 with Supabase stand-ins (`supabase/tests/local/`), all expectations met.
+- [x] Database-level check on the dev project `visionary-dev` (2026-12-11): all refusals as expected (`PROJECT_STATE.md`).
 - [ ] Every box in `docs/SUPABASE_SETUP.md` §5 checked on the **dev Supabase project**, database and Storage.
 - [ ] Date and result recorded in `PROJECT_STATE.md` and the integration handoff (no keys or emails).
 

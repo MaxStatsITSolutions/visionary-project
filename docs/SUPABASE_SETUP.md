@@ -62,8 +62,9 @@ Supabase Dashboard → Authentication → URL Configuration:
   and the production URL — including its path if the site is served from a sub-path
 
 The sign-in email links back to the address the request came from (`origin` + path), so that
-address must be in the list. Supabase's built-in email sender allows only a few emails per hour;
-configure SMTP or sign in ahead of a demo.
+address must be in the list. Supabase's built-in email sender allows only a few emails per hour
+and **only sends to members of the Supabase organization's team** (others get "Email address not authorized").
+Invite a second address to the team for the two-account check, or configure custom SMTP; sign in ahead of a demo.
 
 ## 4. Check the connection (development only)
 
