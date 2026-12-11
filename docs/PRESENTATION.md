@@ -112,12 +112,17 @@ Record the result honestly, including any failure.
 
 ## C. Honest demo without Supabase
 
-- Build without `.env.local`.
-- These work fully: Home, Explore, How it works (with the 3D model), Studio up to the review step, and Privacy.
-- Studio, Sign in, My projects and Account say: *"Accounts and projects are not available in this preview of VISIONARY."*
-- Say it plainly: *"Saving needs our Supabase project. Here is the code path and the database policy that protects it."*
+- Build without `.env.local`. The app then runs in **demo mode** (`src/features/demo/`):
+  - Sign in takes any email and signs in at once. No email is sent and no real account is created.
+  - Studio saves, My projects, open, edit, delete and Account all work.
+  - Projects are kept in this browser's localStorage and photos in its IndexedDB. Nothing leaves the device.
+  - A second email address is a separate demo account and does not see the first one's projects.
+- Every account screen shows a *"Demo mode: Supabase is not connected…"* notice. Leave it visible.
+- Say it plainly: *"This is demo mode, in the browser only. With Supabase connected, the same screens use the real
+  database, and Row Level Security enforces the separation you just saw."*
 - Then show `supabase/migrations/001_projects.sql` (four own-row policies) and `002_storage.sql` (own folder only).
-- Do not show the mocked test as if it were a real save.
+- Demo mode is not a security boundary. Do not present it as real authentication or as the RLS check (§5 of `SUPABASE_SETUP.md`).
+- As soon as `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` are set (and the app rebuilt), demo mode is off.
 
 ## D. Five-minute walkthrough
 

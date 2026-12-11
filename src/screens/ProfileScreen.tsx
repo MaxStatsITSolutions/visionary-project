@@ -3,7 +3,8 @@ import { Alert, Box, Button, CircularProgress, Typography } from '@mui/material'
 import { signOut } from '../features/auth/authService';
 import { countMyProjects } from '../features/projects/projectsService';
 import { formatDate } from '../features/projects/format';
-import { isSupabaseConfigured, notConfiguredMessage } from '../lib/supabase';
+import { isDemoMode } from '../lib/supabase';
+import { DemoNotice } from '../features/demo/DemoNotice';
 import { useAppSelector } from '../store/hooks';
 import { SheetHeader } from '../components/layout/SheetHeader';
 import { Section } from '../components/layout/Section';
@@ -76,7 +77,9 @@ function ProjectCount({ onNavigate }: { onNavigate: Navigate }) {
         )}
       </Box>
       <Typography variant="body2" color="text.secondary">
-        Only this account can open these projects and their photos; the database enforces it with Row Level Security.
+        {isDemoMode
+          ? 'Demo mode: these projects are kept in this browser only. With Supabase connected, Row Level Security in the database limits them to this account.'
+          : 'Only this account can open these projects and their photos; the database enforces it with Row Level Security.'}
       </Typography>
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
         <Button variant="contained" onClick={() => onNavigate('projects')}>
@@ -108,9 +111,7 @@ export function ProfileScreen({ onNavigate }: { onNavigate: Navigate }) {
   }
 
   let body: ReactNode;
-  if (!isSupabaseConfigured) {
-    body = <EmptyState title="Accounts are not available here" description={notConfiguredMessage} />;
-  } else if (status === 'loading') {
+  if (status === 'loading') {
     body = <LoadingState label="Checking your session" />;
   } else if (status === 'signedOut' || !user) {
     body = (
@@ -136,7 +137,7 @@ export function ProfileScreen({ onNavigate }: { onNavigate: Navigate }) {
       ['Member since', user.createdAt ? formatDate(user.createdAt) : '—'],
       ['Last sign-in', user.lastSignInAt ? formatDate(user.lastSignInAt) : '—'],
       ['Session', renews ? `Active in this browser · token renews automatically (current one until ${renews})` : 'Active in this browser'],
-      ['Sign-in method', 'Email link (no password)'],
+      ['Sign-in method', isDemoMode ? 'Demo sign-in (simulated, no email sent)' : 'Email link (no password)'],
     ];
     body = (
       <Box sx={{ ...gridSx, rowGap: 5, alignItems: 'start' }}>
@@ -220,7 +221,10 @@ export function ProfileScreen({ onNavigate }: { onNavigate: Navigate }) {
         title={['Account']}
         lede="Who you are signed in as, the state of your session, and your access to your projects."
       />
-      <Section sx={{ py: { xs: 5, md: 8 } }}>{body}</Section>
+      <Section sx={{ py: { xs: 5, md: 8 } }}>
+        <DemoNotice />
+        {body}
+      </Section>
     </>
   );
 }

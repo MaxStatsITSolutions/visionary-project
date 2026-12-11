@@ -4,7 +4,8 @@ import { Alert, Box, Button, CircularProgress, TextField, Typography } from '@mu
 import { rememberReturnTo, sendMagicLink, signOut } from '../features/auth/authService';
 import { noticesCleared } from '../features/auth/authSlice';
 import { startupAuthCallback } from '../features/navigation/routes';
-import { isSupabaseConfigured, notConfiguredMessage } from '../lib/supabase';
+import { isDemoMode, isSupabaseConfigured } from '../lib/supabase';
+import { DemoNotice } from '../features/demo/DemoNotice';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { SheetHeader } from '../components/layout/SheetHeader';
 import { Section } from '../components/layout/Section';
@@ -92,6 +93,8 @@ export function AuthScreen({ onNavigate }: { onNavigate: Navigate }) {
     rememberReturnTo(returnTo ?? 'projects');
     await sendMagicLink(email);
     dispatch(noticesCleared());
+    // Demo mode signs in straight away; the auth listener moves on from here.
+    if (isDemoMode) return;
     setSentTo(email);
     setSentAt(Date.now());
   }
@@ -203,7 +206,7 @@ export function AuthScreen({ onNavigate }: { onNavigate: Navigate }) {
             {linkError}
           </Alert>
         )}
-        {!isSupabaseConfigured && <Alert severity="info">{notConfiguredMessage}</Alert>}
+        <DemoNotice extra="Enter any email address to sign in to a demo account; use a second address to show that accounts are kept apart." />
         {isSupabaseConfigured && unavailable && (
           <Alert severity="warning">We could not reach the sign-in service just now. You can still request a link below.</Alert>
         )}
@@ -234,7 +237,6 @@ export function AuthScreen({ onNavigate }: { onNavigate: Navigate }) {
                   autoComplete="email"
                   inputMode="email"
                   fullWidth
-                  disabled={!isSupabaseConfigured}
                   value={values.email}
                   onChange={handleChange}
                   onBlur={handleBlur}
@@ -245,14 +247,16 @@ export function AuthScreen({ onNavigate }: { onNavigate: Navigate }) {
                   type="submit"
                   variant="contained"
                   size="large"
-                  disabled={isSubmitting || !isSupabaseConfigured}
+                  disabled={isSubmitting}
                   startIcon={isSubmitting ? <CircularProgress size={16} color="inherit" aria-hidden /> : undefined}
                   sx={{ justifySelf: 'start' }}
                 >
-                  {isSubmitting ? 'Sending…' : 'Send sign-in link'}
+                  {isDemoMode ? (isSubmitting ? 'Signing in…' : 'Sign in (demo)') : isSubmitting ? 'Sending…' : 'Send sign-in link'}
                 </Button>
                 <Typography id="auth-form-note" variant="body2" color="text.secondary">
-                  New here? The same link creates your account. We only use your email to sign you in.
+                  {isDemoMode
+                    ? 'Demo mode: no email is sent and no real account is created.'
+                    : 'New here? The same link creates your account. We only use your email to sign you in.'}
                 </Typography>
               </Box>
             </Form>

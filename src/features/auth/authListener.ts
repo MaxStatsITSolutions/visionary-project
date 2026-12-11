@@ -1,5 +1,6 @@
 import type { Session } from '@supabase/supabase-js';
-import { getSupabase, isSupabaseConfigured } from '../../lib/supabase';
+import { getSupabase, isDemoMode } from '../../lib/supabase';
+import { getDemoSession, onDemoSessionChange, type DemoSession } from '../demo/demoBackend';
 import type { AppDispatch } from '../../store';
 import { authCallbackError, startupHash } from '../navigation/routes';
 import { consumeUserSignOut } from './authService';
@@ -30,9 +31,15 @@ export async function startAuthListener(dispatch: AppDispatch) {
   const linkError = authCallbackError(startupHash);
   if (linkError) dispatch(linkFailed(linkError));
 
-  // Demo mode: there is no Supabase, so nobody can be signed in.
-  if (!isSupabaseConfigured) {
-    dispatch(signedOut('initial'));
+  // Demo mode: no Supabase. The simulated session lives in this browser.
+  if (isDemoMode) {
+    const apply = (session: DemoSession | null, initial: boolean) => {
+      if (session) dispatch(signedIn({ user: session.user, expiresAt: null }));
+      else if (initial) dispatch(signedOut('initial'));
+      else dispatch(signedOut(consumeUserSignOut() ? 'user' : 'ended'));
+    };
+    apply(getDemoSession(), true);
+    onDemoSessionChange((session) => apply(session, false));
     return;
   }
 

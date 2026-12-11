@@ -3,8 +3,9 @@
 How to connect your local copy of VISIONARY to Supabase, and how to check that
 users cannot see each other's data. Spec references: §10.3, §11, §12.
 
-Without these steps the site still runs in **demo mode**: the homepage works,
-and screens that need data show a "Supabase is not configured" message.
+Without these steps the site runs in **demo mode**: sign-in is simulated (no email is sent),
+and projects and photos are kept only in this browser. Every account screen says so.
+Demo mode is not a security boundary. Real authentication and RLS need the steps below.
 
 ## 1. Environment file
 

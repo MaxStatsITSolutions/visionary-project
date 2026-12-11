@@ -1,5 +1,6 @@
 import type { AuthError } from '@supabase/supabase-js';
-import { requireSupabase } from '../../lib/supabase';
+import { isDemoMode, requireSupabase } from '../../lib/supabase';
+import { demoSignIn, demoSignOut } from '../demo/demoBackend';
 import type { NavigableScreen } from '../../types/navigation';
 
 // Every function here throws an Error with a message that is safe to show to the user.
@@ -34,6 +35,8 @@ export function authRedirectUrl() {
 
 /** Sends a sign-in link. New emails get an account automatically (= register). */
 export async function sendMagicLink(email: string): Promise<void> {
+  // Demo mode: no email; the demo account is signed in straight away.
+  if (isDemoMode) return demoSignIn(email);
   const supabase = await requireSupabase();
   let result: Awaited<ReturnType<typeof supabase.auth.signInWithOtp>>;
   try {
@@ -55,6 +58,10 @@ export function consumeUserSignOut() {
 }
 
 export async function signOut(): Promise<void> {
+  if (isDemoMode) {
+    userRequestedSignOut = true;
+    return demoSignOut();
+  }
   const supabase = await requireSupabase();
   userRequestedSignOut = true;
   // scope 'local' ends the session in this browser even when offline.

@@ -22,6 +22,17 @@ function isUsableUrl(value: string | undefined): value is string {
 export const isSupabaseConfigured =
   isUsableUrl(url) && Boolean(publishableKey) && !publishableKey!.startsWith('YOUR_');
 
+/**
+ * Demo mode: no Supabase values in this build. Sign-in and projects are then
+ * simulated in this browser only (src/features/demo/demoBackend.ts) and every
+ * account screen says so. Setting the two values above turns it off.
+ */
+export const isDemoMode = !isSupabaseConfigured;
+
+/** Shown on the account screens while demo mode is on. */
+export const demoModeMessage =
+  'Demo mode: Supabase is not connected. Sign-in is simulated (no email is sent) and projects and photos are kept only in this browser.';
+
 /** Host of the configured project, for developer diagnostics only. */
 export const supabaseHost = isSupabaseConfigured ? new URL(url!).host : null;
 

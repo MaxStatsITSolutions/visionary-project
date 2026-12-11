@@ -14,7 +14,8 @@ import type { StudioFormValues } from '../features/studio/types';
 import { usePhotoSelection } from '../features/studio/usePhotoSelection';
 import { fieldsByStep, firstInvalidStep, validateStep } from '../features/studio/validation';
 import { openProject } from '../features/navigation/navigationSlice';
-import { isSupabaseConfigured, notConfiguredMessage } from '../lib/supabase';
+import { isDemoMode } from '../lib/supabase';
+import { DemoNotice } from '../features/demo/DemoNotice';
 import { styleLabel } from '../content/taxonomy';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { SheetHeader } from '../components/layout/SheetHeader';
@@ -87,11 +88,9 @@ export function StudioScreen({ onNavigate }: { onNavigate: Navigate }) {
     setFormKey((key) => key + 1); // Formik starts again with empty fields
   }
 
-  const canSave = isSupabaseConfigured && authStatus === 'signedIn' && Boolean(user);
+  const canSave = authStatus === 'signedIn' && Boolean(user);
 
-  const account = !isSupabaseConfigured ? (
-    <Alert severity="info">{notConfiguredMessage} You can still go through every step; nothing is sent anywhere.</Alert>
-  ) : authStatus === 'loading' ? (
+  const account = authStatus === 'loading' ? (
     <Box role="status" sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
       <CircularProgress size={16} thickness={4} sx={{ color: colors.copper }} aria-hidden />
       <Typography variant="body2">Checking whether you are signed in…</Typography>
@@ -100,7 +99,7 @@ export function StudioScreen({ onNavigate }: { onNavigate: Navigate }) {
     <Box sx={{ p: 2.5, border: `1px solid ${colors.ink}`, bgcolor: colors.white, display: 'grid', gap: 1.5, justifyItems: 'start' }}>
       <Typography sx={{ fontWeight: 600 }}>Sign in to save this project</Typography>
       <Typography variant="body2" color="text.secondary">
-        Projects belong to an account. Your draft{photo ? ', including the photo,' : ''} stays on this device while you open the sign-in email, and Studio
+        Projects belong to an account. Your draft{photo ? ', including the photo,' : ''} stays on this device while you {isDemoMode ? 'sign in' : 'open the sign-in email'}, and Studio
         opens again afterwards.
       </Typography>
       <Button type="button" variant="contained" onClick={() => onNavigate('auth', { returnTo: 'studio' })}>
@@ -109,7 +108,8 @@ export function StudioScreen({ onNavigate }: { onNavigate: Navigate }) {
     </Box>
   ) : (
     <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: 'anywhere' }}>
-      Saving to the account <strong>{user?.email ?? 'you are signed in with'}</strong>.
+      Saving to the {isDemoMode ? 'demo ' : ''}account <strong>{user?.email ?? 'you are signed in with'}</strong>
+      {isDemoMode ? ' (kept only in this browser)' : ''}.
     </Typography>
   );
 
@@ -124,6 +124,7 @@ export function StudioScreen({ onNavigate }: { onNavigate: Navigate }) {
       />
 
       <Section sx={{ py: { xs: 5, md: 8 } }}>
+        <DemoNotice />
         {saved ? (
           <Box sx={{ ...gridSx, rowGap: 4 }}>
             <Box sx={{ gridColumn: { xs: '1 / -1', md: '1 / span 8' }, border: `1px solid ${colors.ink}`, bgcolor: colors.white, p: { xs: 3, md: 5 } }}>

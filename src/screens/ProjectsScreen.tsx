@@ -6,6 +6,7 @@ import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { openProject } from '../features/navigation/navigationSlice';
 import { listMyProjects, takeDeletedNotice, type Project } from '../features/projects/projectsService';
 import { ProjectsGate } from '../features/projects/components/ProjectsGate';
+import { DemoNotice } from '../features/demo/DemoNotice';
 import { ProjectPhoto } from '../features/projects/components/ProjectPhoto';
 import { formatDate, sheetNumber } from '../features/projects/format';
 import { budgetLabel, roomLabel, styleLabel } from '../content/taxonomy';
@@ -142,6 +143,7 @@ export function ProjectsScreen({ onNavigate }: { onNavigate: Navigate }) {
       />
       <Section sx={{ py: { xs: 5, md: 8 } }}>
         <ProjectsGate onNavigate={onNavigate}>
+          <DemoNotice />
           <ProjectList onNavigate={onNavigate} />
         </ProjectsGate>
       </Section>

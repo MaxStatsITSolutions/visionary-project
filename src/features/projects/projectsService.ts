@@ -1,4 +1,5 @@
-import { requireSupabase } from '../../lib/supabase';
+import { isDemoMode, requireSupabase } from '../../lib/supabase';
+import { demoDeleteProject, demoGetProject, demoListProjects, demoPhotoUrl, demoUpdateProject } from '../demo/demoBackend';
 import type { BudgetCode, RoomCode, StyleCode } from '../../content/taxonomy';
 
 // Every function here throws an Error with a message that is safe to show to the user.
@@ -74,6 +75,7 @@ function safe(message: string) {
 
 /** The signed-in user's projects, newest first. */
 export async function listMyProjects(): Promise<Project[]> {
+  if (isDemoMode) return demoListProjects();
   const supabase = await requireSupabase();
   return attempt(async () => {
     const { data, error } = await supabase.from('projects').select(COLUMNS).order('created_at', { ascending: false });
@@ -84,6 +86,7 @@ export async function listMyProjects(): Promise<Project[]> {
 
 /** How many projects the signed-in user has (for the Profile screen). */
 export async function countMyProjects(): Promise<number> {
+  if (isDemoMode) return (await demoListProjects()).length;
   const supabase = await requireSupabase();
   return attempt(async () => {
     const { count, error } = await supabase.from('projects').select('id', { count: 'exact', head: true });
@@ -94,6 +97,7 @@ export async function countMyProjects(): Promise<number> {
 
 /** One project, or null when it does not exist or is not yours (RLS hides it). */
 export async function getProject(id: string): Promise<Project | null> {
+  if (isDemoMode) return demoGetProject(id);
   const supabase = await requireSupabase();
   return attempt(async () => {
     const { data, error } = await supabase.from('projects').select(COLUMNS).eq('id', id).maybeSingle();
@@ -104,6 +108,7 @@ export async function getProject(id: string): Promise<Project | null> {
 
 /** A short-lived link to a private photo; null when the photo cannot be reached. */
 export async function getPhotoUrl(path: string): Promise<string | null> {
+  if (isDemoMode) return demoPhotoUrl(path);
   try {
     const supabase = await requireSupabase();
     const { data, error } = await supabase.storage.from(PHOTO_BUCKET).createSignedUrl(path, SIGNED_URL_SECONDS);
@@ -119,6 +124,7 @@ export async function getPhotoUrl(path: string): Promise<string | null> {
 }
 
 export async function updateProject(id: string, changes: ProjectEdit): Promise<Project> {
+  if (isDemoMode) return demoUpdateProject(id, changes);
   const supabase = await requireSupabase();
   return attempt(async () => {
     // updated_at is set by the database trigger (migration 001).
@@ -137,6 +143,7 @@ export async function updateProject(id: string, changes: ProjectEdit): Promise<P
  * photo is gone (best effort), so the project never points at nothing.
  */
 export async function deleteProject(project: Pick<Project, 'id' | 'photo_path'>): Promise<void> {
+  if (isDemoMode) return demoDeleteProject(project);
   const supabase = await requireSupabase();
   await attempt(async () => {
     if (project.photo_path) {

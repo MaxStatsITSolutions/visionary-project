@@ -1,4 +1,5 @@
-import { requireSupabase } from '../../lib/supabase';
+import { isDemoMode, requireSupabase } from '../../lib/supabase';
+import { demoInsertProject, demoRemovePhoto, demoUploadPhoto } from '../demo/demoBackend';
 import { PHOTO_BUCKET } from '../projects/projectsService';
 import type { PhotoSelection, StudioFormValues } from './types';
 
@@ -65,7 +66,9 @@ type SaveInput = {
  * - the same photo goes to the same path, so a repeat upload is recognised;
  * - the same project id cannot be inserted twice, so a repeat insert is recognised.
  */
-export async function saveStudioProject({ projectId, userId, values, photo, onPhase }: SaveInput): Promise<{ id: string }> {
+export async function saveStudioProject(input: SaveInput): Promise<{ id: string }> {
+  if (isDemoMode) return saveDemoProject(input);
+  const { projectId, userId, values, photo, onPhase } = input;
   const supabase = await requireSupabase();
   let photoPath: string | null = null;
 
@@ -112,4 +115,34 @@ export async function saveStudioProject({ projectId, userId, values, photo, onPh
     if (err instanceof Error && !(err instanceof TypeError)) throw err;
     throw new Error(friendlyMessage({ message: err instanceof Error ? err.message : String(err) }));
   }
+}
+
+/** Demo mode: the same steps and rules, kept in this browser (see features/demo/demoBackend.ts). */
+async function saveDemoProject({ projectId, userId, values, photo, onPhase }: SaveInput): Promise<{ id: string }> {
+  let photoPath: string | null = null;
+  if (photo) {
+    const extension = extensionByType[photo.file.type];
+    if (!extension) throw new Error('This photo format is not supported. Please use JPEG, PNG or WebP.');
+    onPhase?.('uploading');
+    photoPath = `${userId}/${projectId}/${photo.key}.${extension}`;
+    await demoUploadPhoto(photoPath, photo.file);
+  }
+  onPhase?.('saving');
+  let result: Awaited<ReturnType<typeof demoInsertProject>>;
+  try {
+    result = await demoInsertProject({
+      id: projectId,
+      title: values.title.trim(),
+      room_type: values.roomType,
+      interior_style: values.interiorStyle,
+      budget_range: values.budgetRange || null,
+      notes: values.notes.trim() || null,
+      photo_path: photoPath,
+    });
+  } catch (err) {
+    if (photoPath) await demoRemovePhoto(photoPath);
+    throw err;
+  }
+  if (result === 'exists-other') throw new ProjectIdConflict();
+  return { id: projectId };
 }

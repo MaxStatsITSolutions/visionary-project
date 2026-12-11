@@ -4,6 +4,7 @@ import type { Navigate } from '../types/navigation';
 import { colors, fonts } from '../theme/tokens';
 import { deleteProject, getProject, noteDeleted, type Project } from '../features/projects/projectsService';
 import { ProjectsGate } from '../features/projects/components/ProjectsGate';
+import { DemoNotice } from '../features/demo/DemoNotice';
 import { ProjectPhoto } from '../features/projects/components/ProjectPhoto';
 import { EditProjectDialog } from '../features/projects/components/EditProjectDialog';
 import { formatDate } from '../features/projects/format';
@@ -119,6 +120,7 @@ function Details({ projectId, onNavigate }: { projectId: string; onNavigate: Nav
     <>
       <Header title={[project.title]} onNavigate={onNavigate} />
       <Section sx={{ py: { xs: 5, md: 8 } }}>
+        <DemoNotice />
         <Box sx={{ ...gridSx, rowGap: 5, alignItems: 'start' }}>
           <Box sx={{ gridColumn: { xs: '1 / -1', md: '1 / span 7' }, minWidth: 0 }}>
             <ProjectPhoto path={project.photo_path} alt={`Your photo of the room for ${project.title}`} room={project.room_type} style={project.interior_style} eager />
